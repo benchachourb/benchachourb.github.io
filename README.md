@@ -9,7 +9,7 @@ My portfolio: **https://benchachourb.github.io**
 | **Raji** | Turns photos of a lesson into cards and quizzes with spaced repetition, reads Arabic handwriting, and makes exercises for every chapter of first-year computer science | [Open](https://benchachourb.github.io/raji/) · [Code](https://github.com/benchachourb/raji) |
 | **Dala** | A tamper-evident queue run by the people who wait | [Open](https://benchachourb.github.io/dala/) · [repository](https://github.com/benchachourb/dala) |
 | Bayan | Explore a CSV file in the browser | [Open](https://benchachourb.github.io/bayan/) · [repository](https://github.com/benchachourb/bayan) |
-| Sira | Make a CV and print it as a PDF | [Open](https://benchachourb.github.io/apps/sira/) · `apps/sira` |
+| Sira | Make a CV and print it as a PDF | [Open](https://benchachourb.github.io/sira/) · [repository](https://github.com/benchachourb/sira) |
 | Masar | Compare path-finding algorithms | [Open](https://benchachourb.github.io/apps/masar/) · `apps/masar` |
 | Lawha | Task board | [Open](https://benchachourb.github.io/apps/lawha/) · `apps/lawha` |
 | Kashaf | Arabic search engine (Python) | `projects/kashaf` |

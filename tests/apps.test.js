@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { add, clean, isLate, move, rename } from '../apps/lawha/board.js';
 import { maze, search } from '../apps/masar/search.js';
-import { cleanCv, exampleCv, split } from '../apps/sira/cv.js';
 
 test('masar: Dijkstra and A* agree on 300 random maps, others are never cheaper', () => {
   for (let n = 0; n < 300; n++) {
@@ -29,13 +28,4 @@ test('lawha: add, move, rename and late tasks', () => {
   assert.ok(isLate({ due: '2026-01-01', column: 'todo' }, '2026-01-02') && !isLate({ due: '2026-01-01', column: 'done' }, '2026-01-02'));
   assert.equal(clean([...tasks, { id: 4 }, null]).length, 2);
   assert.equal(clean('x'), null);
-});
-
-test('sira: damaged files are cleaned', () => {
-  const cv = cleanCv({ name: 5, color: 'red;}', lang: 'xx', work: [null, { title: 'a', evil: 1 }], study: 'no', extra: 1 });
-  assert.deepEqual([cv.name, cv.color, cv.lang, cv.study, 'extra' in cv], ['', '#1d63b8', 'ar', [], false]);
-  assert.deepEqual(cv.work[1], { title: 'a', place: '', dates: '', details: '' });
-  assert.equal(cleanCv([]), null);
-  assert.deepEqual(split('a, b،ج\n'), ['a', 'b', 'ج']);
-  assert.ok(exampleCv('ar').name && exampleCv('en').name);
 });
