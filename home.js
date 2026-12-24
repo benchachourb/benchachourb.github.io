@@ -1,7 +1,7 @@
 import { $, el, icon, start } from './assets/base.js';
 import { PROJECTS } from './projects.js';
 
-const TESTS = 72; // 28 in Mizan, 23 for the browser apps and 21 for the Python tools
+const TESTS = 79; // 35 in Mizan, 23 for the browser apps and 21 for the Python tools
 const STACK = [['languages', ['Python', 'JavaScript', 'TypeScript', 'SQL']], ['front', ['React', 'Vite', 'HTML & CSS', 'Canvas', 'PWA']], ['back', ['FastAPI', 'Flask', 'PostgreSQL', 'SQLite', 'SQLAlchemy']], ['tools', ['Docker', 'GitHub Actions', 'Playwright', 'pytest', 'Render']]];
 const TEXTS = {
   ar: { title: 'benchachourb', heading: 'تطبيقات تحل مشاكل حقيقية', intro: 'منصات وأدوات بـ Python وJavaScript، بالعربية والإنجليزية. أغلبها يمكنك تجربته الآن في متصفحك.', cta: 'شاهد المشاريع',
