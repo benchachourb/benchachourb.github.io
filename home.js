@@ -15,7 +15,18 @@ const TEXTS = {
     languages: 'Languages', front: 'Interfaces', back: 'Server and data', tools: 'Delivery and testing', contact: 'The code', contactText: 'Every project is published on GitHub.' },
 };
 
+// A line under the last words of the heading, drawn by hand.
+const PEN = 'M2 9C60 3 118 4 176 6S262 9 298 4';
+function underline(words) {
+  const line = icon(PEN);
+  line.setAttribute('viewBox', '0 0 300 12'); line.setAttribute('preserveAspectRatio', 'none'); line.setAttribute('class', 'pen');
+  return el('span', { className: 'marked' }, words, line);
+}
+
 start(TEXTS, (t, lang) => {
+  const words = t.heading.split(' '), marked = underline(words.slice(-2).join(' '));
+  $('.pitch h1').replaceChildren(`${words.slice(0, -2).join(' ')} `, marked);
+  draw(marked);
   const page = (p) => `project.html?id=${p.id}`, [first, ...rest] = PROJECTS, web = rest.filter((p) => p.kind === 'web');
   const picture = (p, props) => el('img', { src: p.shot(lang), alt: '', width: 960, height: 600, ...props });
   $('#facts').textContent = t.facts(PROJECTS.length, web.length + 1, TESTS);
