@@ -3,6 +3,24 @@ const repo = (id) => `https://github.com/benchachourb/${id}`;
 const app = (id, tech, ar, en) => ({ id, kind: 'web', tech, open: `https://benchachourb.github.io/${id}/`, code: repo(id), shot: (lang) => `media/${id}-${lang}.webp`, ar, en });
 const tool = (id, tech, ar, en) => ({ id, kind: 'tool', tech, code: repo(id), shot: () => `media/${id}.webp`, ar, en });
 
+// Each project's icon: one line drawing on a 24px grid. The apps use the same drawing as their own icon.
+const MARKS = {
+  mizan: 'M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z',
+  milaffi: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4',
+  raji: 'M4 8h11v12H4zM8 8V4h12v12h-5M7 14l2 2 3.5-3.5',
+  dala: 'M7 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM2.5 19v-2a4.5 4.5 0 0 1 9 0v2M17 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM14.5 13.3a4.5 4.5 0 0 1 7 3.7v2',
+  bayan: 'M4 20h16M7 20v-7M12 20V5M17 20V10',
+  sira: 'M5 3h14v18H5zM12 11a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM8.5 16.5a3.5 3.5 0 0 1 7 0',
+  masar: 'M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6',
+  lawha: 'M4 4h4v15H4zM10 4h4v9h-4zM16 4h4v12h-4z',
+  codecontext: 'M8 7l-5 5 5 5M16 7l5 5-5 5M12 8.5v.01M12 12v4',
+  miraa: 'M12 3v18M9 7L3 17h6zM15 7l6 10h-6z',
+  kashaf: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21M8 12h5M8 9h3',
+  raqib: 'M3 12h4l3-7 4 14 3-7h4',
+  flous: 'M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4zM4 7l11-4v4M16 13.5h.01',
+  shortlink: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.6-5.6l-1.2 1.2M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.6 5.6l1.2-1.2',
+};
+
 export const PROJECTS = [
   { id: 'mizan', kind: 'web', tech: 'Python · FastAPI · PostgreSQL · React · TypeScript · Docker', open: 'https://mizan-demo-ydcu.onrender.com', code: 'https://github.com/benchachourb/mizan', shot: (lang) => `media/dashboard-${lang}.webp`, more: (lang) => [`media/pos-${lang}.webp`],
     ar: { name: 'ميزان', short: 'إدارة محل كامل: بيع ومخزون وكريدي وفواتير وأرباح.', why: 'كثير من المحلات تسجل البيع والكريدي في كراس. ميزان يجمع كل ذلك في شاشة واحدة، بثلاث لغات، مع صلاحيات مختلفة للبائع والمسير والمالك.', points: ['افتح محلك برقم هاتف، وأضف سلعة بالاسم والسعر فقط.', 'زران للدفع: كاش يحسب الباقي، وكريدي يسجّله على الزبون.', '12 عملية بيع في اللحظة نفسها على 5 قطع: تنجح 5 فقط.', 'انقطاع الإنترنت لا يسجّل البيع مرتين.', 'بيانات كل محل معزولة عن غيره.', '35 اختبارًا للخادم، واختبار كامل في المتصفح.'], note: 'النسخة التجريبية على خادم مجاني: قد يستغرق أول فتح نحو دقيقة، ويُمحى المحل الذي تفتحه بعد نحو ربع ساعة بلا استعمال.' },
@@ -34,3 +52,4 @@ export const PROJECTS = [
   tool('shortlink', 'Python · FastAPI · SQLite', { name: 'Shortlink', short: 'واجهة برمجية تقصّر الروابط وتعدّ النقرات.', why: 'مثال صغير وواضح على واجهة برمجية كاملة: إنشاء، وتحويل، وإحصاء.', points: ['توثيق تلقائي للواجهة.', 'عدّاد نقرات لكل رابط.', 'لا يقبل إلا روابط صحيحة.', 'مختبر آليًا.'], note: 'بلا تسجيل دخول، لذلك شغّله على جهازك فقط.' },
     { name: 'Shortlink', short: 'An API that shortens links and counts clicks.', why: 'A small, clear example of a complete API: create, redirect and count.', points: ['Automatic API documentation.', 'A click counter for each link.', 'Accepts valid links only.', 'Covered by automated tests.'], note: 'It has no sign-in, so run it on your own computer only.' }),
 ];
+for (const project of PROJECTS) project.mark = MARKS[project.id];

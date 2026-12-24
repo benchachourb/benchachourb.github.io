@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>benchachourb — Portfolio</title>
 <meta name="description" content="Projects in Python, JavaScript, React and TypeScript that you can try in the browser">
-<meta name="theme-color" content="#11141c">
+<meta name="theme-color" content="#f4f1e8">
 <link rel="icon" href="assets/icon.svg">
 <link rel="canonical" href="https://benchachourb.github.io/">
 <meta property="og:type" content="website">
@@ -14,25 +14,27 @@
 <meta property="og:url" content="https://benchachourb.github.io/">
 <meta property="og:image" content="https://benchachourb.github.io/media/cover.webp">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="assets/base.js">
+<link rel="modulepreload" href="projects.js">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
 <header class="bar"></header>
 <main>
-  <section class="hero"><div class="wrap">
-    <h1 data-t="heading"></h1><p class="lead" data-t="intro"></p>
-    <div class="row"><a class="button primary" href="#projects" data-t="cta"></a><a class="button" href="https://github.com/benchachourb">GitHub</a></div>
-    <dl class="facts" id="facts"></dl>
-  </div></section>
-  <section class="wrap" id="featured"></section>
-  <section class="wrap" id="projects">
-    <div class="row between"><h2 data-t="projects"></h2><div class="row" id="filters" role="group" data-label="projects"></div></div>
-    <div class="gallery" id="gallery"></div>
+  <section class="hero wrap">
+    <div class="pitch"><h1 data-t="heading"></h1><p class="lead muted" data-t="intro"></p>
+      <div class="row"><a class="button primary" href="https://mizan-demo-ydcu.onrender.com" data-t="cta"></a><a class="button" href="#projects" data-t="see"></a></div>
+      <p class="muted small" id="facts"></p></div>
+    <figure id="featured"></figure>
   </section>
+  <section class="wrap" id="projects"><h2 data-t="web"></h2><p class="muted" data-t="webText"></p><div class="gallery" id="gallery"></div></section>
+  <section class="wrap" id="tools"><h2 data-t="tool"></h2><p class="muted" data-t="toolText"></p><ul class="index" id="index"></ul></section>
   <section class="wrap about" id="about">
-    <div><h2 data-t="about"></h2><p class="lead" data-t="aboutText"></p><ul class="ticks" id="ways"></ul></div>
-    <div class="stackbox" id="stack"></div>
+    <div><h2 data-t="about"></h2><ul class="plain" id="ways"></ul></div>
+    <div><h2 data-t="built"></h2><dl class="stack-list" id="stack"></dl></div>
   </section>
 </main>
 <footer><div class="wrap row between"><div><h2 data-t="contact"></h2><p class="muted" data-t="contactText"></p></div><a class="button primary" href="https://github.com/benchachourb">GitHub</a></div></footer>
