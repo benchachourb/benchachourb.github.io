@@ -25,8 +25,23 @@ function turned(canvas, degrees) {
   return out;
 }
 
-/** language: 'ara', 'fra', 'eng' or two joined by '+'. progress(page, share) runs often. Returns [{ text, confidence }], or { failed } for a file that is not a picture. */
+/** Arabic handwriting is read by another model, line by line. */
+async function readPages(files, progress) {
+  const { readHand } = await import('./hand.js'), out = [];
+  for (const [page, file] of files.entries()) {
+    progress(page, 0);
+    let picture;
+    try { picture = await flatten(file); } catch { out.push({ failed: file.name }); continue; }
+    const tilt = tiltOf(picture.getContext('2d').getImageData(0, 0, picture.width, picture.height).data, picture.width, picture.height);
+    const { text, sure, skipped } = await readHand(tilt ? turned(picture, -tilt) : picture, (share) => progress(page, share));
+    out.push({ text, skipped, confidence: sure < 0.91 ? 60 : 100 });
+  }
+  return out;
+}
+
+/** language: 'ara', 'fra', 'eng', two joined by '+', or 'hand' for Arabic handwriting. progress(page, share) runs often. Returns [{ text, confidence, skipped }], or { failed } for a file that is not a picture. */
 export async function readPhotos(files, language, progress) {
+  if (language === 'hand') return readPages(files, progress);
   const { default: Tesseract } = await import('./ocr/tesseract.esm.min.js');
   let page = 0;
   const worker = await Tesseract.createWorker(language.split('+'), 1, { workerPath: `${FOLDER}worker.min.js`, corePath: `${FOLDER}tesseract-core-simd-lstm.wasm.js`, langPath: FOLDER.slice(0, -1), workerBlobURL: false, gzip: true, logger: (m) => progress(page, m.status === 'recognizing text' ? m.progress : 0) });
