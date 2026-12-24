@@ -7,20 +7,35 @@ const STACK = [['languages', 'Python, JavaScript, TypeScript, SQL'], ['front', '
 const TEXTS = {
   ar: { title: 'benchachourb', heading: 'تطبيقات تحل مشاكل حقيقية', intro: 'محل بلا كراس، ووثائق بالحجم المطلوب، وطابور ينكشف فيه الغش. كلها بالعربية والإنجليزية، وتفتح الآن في متصفحك.', cta: 'جرّب ميزان', see: 'كل المشاريع',
     facts: (all, web, tests) => `${all} مشروعًا، ${web} منها تعمل في المتصفح، و${tests} اختبارًا آليًا.`, web: 'تطبيقات تفتحها وتستعملها', webText: 'بلا حساب وبلا تثبيت.', tool: 'أدوات للمطورين', toolText: 'تعمل على جهازك أو خادمك.', open: 'جرّبه', details: 'التفاصيل',
-    about: 'ما تشترك فيه المشاريع', ways: ['لكل مشروع اختبارات آلية.', 'أغلب التطبيقات بلا خادم، فبياناتك تبقى في جهازك.', 'صفحة كل مشروع تذكر حدوده إن وُجدت.', 'الكود كله متاح على GitHub.'], built: 'بماذا بُنيت',
+    about: 'ما تشترك فيه المشاريع', ways: ['لكل مشروع اختبارات آلية.', 'أغلب التطبيقات بلا خادم، فبياناتك تبقى في جهازك.', 'صفحة كل مشروع تذكر حدوده إن وُجدت.', 'الكود كله متاح على GitHub.'], built: 'بماذا بُنيت', receipt: [['قهوة 250غ', '320'], ['حليب 1ل × 2', '260'], ['خبز × 3', '45']], sum: ['المجموع', '625 دج'],
     languages: 'اللغات', front: 'الواجهات', back: 'الخادم والبيانات', tools: 'النشر والاختبار', contact: 'الكود', contactText: 'كل المشاريع منشورة على GitHub.' },
   en: { title: 'benchachourb', heading: 'Apps that solve real problems', intro: 'A shop without a notebook, documents at the size you were asked for, a queue where cheating shows. In Arabic and English, open in your browser now.', cta: 'Try Mizan', see: 'All projects',
     facts: (all, web, tests) => `${all} projects, ${web} of them run in the browser, with ${tests} automated tests.`, web: 'Apps to open and use', webText: 'No account, nothing to install.', tool: 'Tools for developers', toolText: 'They run on your computer or server.', open: 'Try it', details: 'Details',
-    about: 'What the projects share', ways: ['Every project has automated tests.', 'Most apps have no server, so your data stays on your device.', 'Each project page states its limits where it has any.', 'All the code is available on GitHub.'], built: 'Built with',
+    about: 'What the projects share', ways: ['Every project has automated tests.', 'Most apps have no server, so your data stays on your device.', 'Each project page states its limits where it has any.', 'All the code is available on GitHub.'], built: 'Built with', receipt: [['Coffee 250g', '320'], ['Milk 1L × 2', '260'], ['Bread × 3', '45']], sum: ['Total', '625 DA'],
     languages: 'Languages', front: 'Interfaces', back: 'Server and data', tools: 'Delivery and testing', contact: 'The code', contactText: 'Every project is published on GitHub.' },
 };
 
-// A line under the last words of the heading, drawn by hand.
-const PEN = 'M2 9C60 3 118 4 176 6S262 9 298 4';
+// The last words of the heading are gone over with a marker.
+const PEN = 'M4 8C70 3 150 11 296 5';
 function underline(words) {
   const line = icon(PEN);
   line.setAttribute('viewBox', '0 0 300 12'); line.setAttribute('preserveAspectRatio', 'none'); line.setAttribute('class', 'pen');
   return el('span', { className: 'marked' }, words, line);
+}
+
+/** The awning of the shop: striped cloth with a scalloped edge. */
+function awning() {
+  const cloth = el('div', { className: 'awning', ariaHidden: 'true' });
+  cloth.append(...Array.from({ length: 13 }, () => el('i')));
+  return cloth;
+}
+
+/** The receipt of a sale, as it leaves the printer. The bars are drawn from a fixed list of widths. */
+function receipt(t) {
+  const bars = el('div', { className: 'bars' }, ...[2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2].map((w) => el('i', { style: `flex:${w}` })));
+  return el('div', { className: 'printer', ariaHidden: 'true' }, el('div', { className: 'receipt' },
+    ...t.receipt.map(([name, price]) => el('p', {}, el('span', { textContent: name }), el('span', { textContent: price }))),
+    el('p', { className: 'sum' }, el('b', { textContent: t.sum[0] }), el('b', { textContent: t.sum[1] })), bars));
 }
 
 start(TEXTS, (t, lang) => {
@@ -30,7 +45,7 @@ start(TEXTS, (t, lang) => {
   const page = (p) => `project.html?id=${p.id}`, [first, ...rest] = PROJECTS, web = rest.filter((p) => p.kind === 'web');
   const picture = (p, props) => el('img', { src: p.shot(lang), alt: '', width: 960, height: 600, ...props });
   $('#facts').textContent = t.facts(PROJECTS.length, web.length + 1, TESTS);
-  $('#featured').replaceChildren(el('a', { className: 'frame', href: page(first), 'aria-label': `${t.details}: ${first[lang].name}` }, picture(first, { fetchPriority: 'high', height: 600 })), el('figcaption', { className: 'muted small' }, el('b', { textContent: first[lang].name }), ` ${first[lang].short}`));
+  $('#featured').replaceChildren(awning(), el('a', { className: 'frame', href: page(first), 'aria-label': `${t.details}: ${first[lang].name}` }, picture(first, { fetchPriority: 'high', height: 600 })), el('figcaption', { className: 'muted small' }, el('b', { textContent: first[lang].name }), ` ${first[lang].short}`), receipt(t));
   $('#gallery').replaceChildren(...web.map((p) => el('article', { className: 'project' }, el('a', { className: 'frame', href: page(p), tabIndex: -1, 'aria-hidden': 'true' }, picture(p, { loading: 'lazy' })),
     el('h3', {}, icon(p.mark), el('a', { href: page(p), textContent: p[lang].name })), el('p', { className: 'muted', textContent: p[lang].short }),
     el('div', { className: 'row' }, el('a', { className: 'button', href: p.open, 'aria-label': `${t.open}: ${p[lang].name}` }, t.open), el('a', { className: 'quiet', href: page(p), 'aria-label': `${t.details}: ${p[lang].name}` }, t.details)))));
