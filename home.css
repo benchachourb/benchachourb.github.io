@@ -2,7 +2,7 @@
 .wrap{max-width:1120px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
 main>.wrap{padding-block:72px 0}h2{font-size:clamp(1.5rem,3vw,2rem)}.top h1 .icon{width:.85em;height:.85em;color:var(--brand);stroke-width:1.6}.top .lead{max-width:640px}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:center}main>.hero{padding-top:56px}
-.pitch{border-inline-start:3px solid var(--margin);padding-inline-start:24px;display:grid;gap:16px}.pitch h1{font-size:clamp(2rem,4.4vw,3.25rem);line-height:1.25}.pitch .row{margin-top:8px}
+.pitch{position:relative;padding-inline-start:24px;display:grid;gap:16px}.pitch::before{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--margin);transform-origin:top;animation:margin .7s ease-out}@keyframes margin{from{transform:scaleY(0)}}.pitch h1{font-size:clamp(2rem,4.4vw,3.25rem);line-height:1.25}.pitch .row{margin-top:8px}
 figcaption{margin-top:12px}figcaption b{color:var(--text)}
 .tech{color:var(--muted);font-size:.88rem}[dir=rtl] .tech{text-align:right}
 .frame{display:block;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}.frame img{display:block;width:100%;height:auto}a.frame:hover{border-color:var(--brand)}
@@ -24,3 +24,6 @@ main>.wrap.shot{padding-top:40px}main>.wrap.story{display:grid;grid-template-col
 @media(max-width:900px){.hero,.about,main>.wrap.story{grid-template-columns:minmax(0,1fr);gap:32px}main>.wrap{padding-top:56px}main>.hero,.top{padding-top:32px}.project{grid-column:span 3}.index a{grid-template-columns:24px minmax(0,1fr);gap:4px 16px}.index span,.index small,[dir=rtl] .index small{grid-column:2;text-align:start}[dir=rtl] .index small{text-align:right}}
 @media(max-width:600px){.project,.project:first-child{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:8px}.gallery{gap:40px}.stack-list div{grid-template-columns:1fr;gap:0}}
 @media(max-width:480px){.bar strong:has(+a) img{display:none}}
+.shot>.frame:first-child{view-transition-name:shot}
+@media(hover:hover){a.frame img{transition:scale .3s ease-out}a.frame:hover img{scale:1.02}}
+@media print{main *{opacity:1!important}}

@@ -1,4 +1,5 @@
 import { $, el, icon, start } from './assets/base.js';
+import { draw, reveal } from './assets/moves.js';
 import { PROJECTS } from './projects.js';
 
 const TESTS = 127; // 35 in Mizan, 42 for the browser apps, 21 for the Python tools, 10 in Miraa and 19 in CodeContext
@@ -23,6 +24,11 @@ start(TEXTS, (t, lang) => {
     el('h3', {}, icon(p.mark), el('a', { href: page(p), textContent: p[lang].name })), el('p', { className: 'muted', textContent: p[lang].short }),
     el('div', { className: 'row' }, el('a', { className: 'button', href: p.open, 'aria-label': `${t.open}: ${p[lang].name}` }, t.open), el('a', { className: 'quiet', href: page(p), 'aria-label': `${t.details}: ${p[lang].name}` }, t.details)))));
   $('#index').replaceChildren(...PROJECTS.filter((p) => p.kind === 'tool').map((p) => el('li', {}, el('a', { href: page(p) }, icon(p.mark), el('b', { textContent: p[lang].name }), el('span', { textContent: p[lang].short }), el('small', { dir: 'ltr', textContent: p.tech.replaceAll(' · ', ', ') })))));
+  for (const link of document.querySelectorAll('.index a, .project')) link.onpointerenter = () => draw(link.querySelector('.icon'));
+  // The picture that was pressed grows into the project page.
+  for (const link of document.querySelectorAll('.frame')) link.onclick = () => { link.style.viewTransitionName = 'shot'; };
+  reveal(document.querySelectorAll('.project, .index li'));
   $('#ways').replaceChildren(...t.ways.map((textContent) => el('li', { textContent })));
   $('#stack').replaceChildren(...STACK.map(([name, list]) => el('div', {}, el('dt', { textContent: t[name] }), el('dd', { dir: 'ltr', textContent: list }))));
 }, null);
+addEventListener('pageshow', () => { for (const link of document.querySelectorAll('.frame')) link.style.viewTransitionName = ''; });

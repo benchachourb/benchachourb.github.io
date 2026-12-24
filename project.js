@@ -1,4 +1,5 @@
 import { $, el, icon, start } from './assets/base.js';
+import { draw, reveal } from './assets/moves.js';
 import { PROJECTS } from './projects.js';
 
 const found = PROJECTS.findIndex((p) => p.id === new URLSearchParams(location.search).get('id')), at = Math.max(0, found), p = PROJECTS[at];
@@ -17,4 +18,6 @@ start({
     el('section', { className: 'wrap shot stack' }, p.open ? el('a', { className: 'frame', href: p.open }, picture(p.shot(lang))) : el('div', { className: 'frame' }, picture(p.shot(lang))), (p.more?.(lang) ?? []).map((src) => el('div', { className: 'frame' }, picture(src)))),
     el('section', { className: 'wrap story' }, el('div', {}, el('h2', { textContent: t.why2 }), el('p', { textContent: t.why }), t.note && el('p', { className: 'note', textContent: t.note })), el('div', {}, el('h2', { textContent: t.what }), el('ul', { className: 'ticks' }, t.points.map((x) => el('li', {}, icon('check'), el('span', { textContent: x })))))),
     el('nav', { className: 'wrap steps-nav' }, step(-1, t.previous), step(1, t.next)));
+  draw($('.top h1 .icon'));
+  reveal(document.querySelectorAll('.story>div'));
 }, './');
