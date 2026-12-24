@@ -1,2 +1,5 @@
 *.db
 __pycache__/
+kashaf.json
+report.html
+node_modules/

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بيان</title>
+<meta name="description" content="Explore a CSV file in the browser">
+<link rel="icon" href="../../assets/icon.svg">
+<link rel="stylesheet" href="../../assets/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"></header>
+<main class="app">
+  <section class="card drop" id="drop">
+    <p data-t="intro"></p>
+    <div class="row"><label class="button primary"><span data-t="open"></span><input id="file" type="file" accept=".csv,.tsv,.txt,text/csv" hidden></label><button id="sample" type="button" data-t="sample"></button></div>
+    <p id="message" class="small" role="status"></p>
+  </section>
+  <div id="result" class="app-result"></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

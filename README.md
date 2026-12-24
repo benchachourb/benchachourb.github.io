@@ -2,10 +2,20 @@
 
 My portfolio: **https://benchachourb.github.io**
 
-- Main project: [Mizan](https://github.com/benchachourb/mizan), a shop management platform ([live demo](https://mizan-demo-ydcu.onrender.com)).
-- `projects/flous`: expense tracker (Flask, SQLite). `pip install -r requirements.txt && python app.py`
-- `projects/shortlink`: URL shortener API (FastAPI, SQLite). `pip install -r requirements.txt && uvicorn app:app`
+| Project | What it does | Where |
+|---|---|---|
+| **Mizan** | Shop management platform (FastAPI, React, TypeScript) | [Demo](https://mizan-demo-ydcu.onrender.com) · [Code](https://github.com/benchachourb/mizan) |
+| Bayan | Explore a CSV file in the browser | [Open](https://benchachourb.github.io/apps/bayan/) · `apps/bayan` |
+| Sira | Make a CV and print it as a PDF | [Open](https://benchachourb.github.io/apps/sira/) · `apps/sira` |
+| Masar | Compare path-finding algorithms | [Open](https://benchachourb.github.io/apps/masar/) · `apps/masar` |
+| Lawha | Task board | [Open](https://benchachourb.github.io/apps/lawha/) · `apps/lawha` |
+| Kashaf | Arabic search engine (Python) | `projects/kashaf` |
+| Raqib | Website monitor (Python) | `projects/raqib` |
+| Flous | Expense tracker (Flask) | `projects/flous` |
+| Shortlink | URL shortener API (FastAPI) | `projects/shortlink` |
 
-Flous and Shortlink have no sign-in: run them on your own computer, not on a public server.
+The browser apps use plain JavaScript modules: no framework, no build step, and no data leaves the browser.
+Flous and Shortlink have no sign-in, so run them on your own computer only.
 
-The website is plain HTML, CSS and JavaScript. Its texts are at the top of `main.js`.
+Tests: `npm test` for the apps, and `python -m pytest` inside each folder of `projects`.
+To add a project to the home page, edit the list at the top of `home.js`.

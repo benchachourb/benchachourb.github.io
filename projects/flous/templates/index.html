@@ -4,16 +4,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فلوس — مصاريفي</title>
 <style>
-  body{font-family:system-ui,sans-serif;max-width:720px;margin:auto;padding:20px;background:#14122b;color:#f4f1ff}
-  .card{background:#221f45;border-radius:16px;padding:18px;margin:14px 0}
-  input,select,button{font:inherit;padding:9px;border-radius:8px;border:0}
-  button{background:#ffb347;cursor:pointer}
+  body{font-family:system-ui,sans-serif;max-width:720px;margin:auto;padding:20px;background:#f3f5f8;color:#16202e}
+  .card{background:#fff;border:1px solid #dbe2ea;border-radius:16px;padding:18px;margin:14px 0}
+  input,select,button{font:inherit;padding:9px;border-radius:8px;border:1px solid #dbe2ea;background:#fff}
+  button{background:#1d63b8;color:#fff;cursor:pointer}
   form.add{display:flex;flex-wrap:wrap;gap:8px}
-  .bar{height:10px;background:#ffb347;border-radius:5px;margin:4px 0 12px}
-  table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #3a3670}
-  .error{color:#ff8a8a}a{color:#ffd27f}
+  .bar{height:10px;background:#257de0;border-radius:5px;margin:4px 0 12px}
+  table{width:100%;border-collapse:collapse}td{padding:8px;border-bottom:1px solid #dbe2ea}
+  .error{color:#c22f2f}a{color:#1d63b8}
 </style>
-<h1>💰 فلوس</h1>
+<h1>فلوس</h1>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <div class="card">
   <form class="add" method="post" action="{{ url_for('add') }}">

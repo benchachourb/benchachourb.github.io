@@ -6,7 +6,17 @@ import sqlite3
 from datetime import date
 from pathlib import Path
 
-from flask import Flask, Response, abort, g, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    Response,
+    abort,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 CATEGORIES = ["ماكلة", "نقل", "كراء وفواتير", "صحة", "قراية", "ترفيه", "أخرى"]
 
