@@ -1,5 +1,5 @@
 import { $, download, el, icon, start } from '../../assets/base.js';
-import { clean, findCorners, sheetSize, straighten } from './image.js';
+import { clean, findCorners, sheetSize, straighten } from '../../assets/image.js';
 import { fitSize, HARD_TO_READ, LEVELS, makePdf } from './pdf.js';
 
 const TEXTS = {

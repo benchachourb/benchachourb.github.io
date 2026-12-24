@@ -6,6 +6,29 @@ const words = (s) => s.split(/\s+/).filter(Boolean);
 export const language = (s) => (ARABIC.test(s) ? 'ar' : /[éèêàçùœ]|\b(le|la|les|des|est|une|du)\b/i.test(s) ? 'fr' : 'en');
 const ask = (what) => ({ ar: `ما المقصود بـ«${what}»؟`, fr: `Que signifie « ${what} » ?`, en: `What does “${what}” mean?` })[language(what)];
 
+/** Arabic-Indic digits as 0 to 9. */
+export const plainDigits = (s) => s.replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) & 15);
+
+/** Lines read from a photo: puts back together sentences cut at the edge of the page. lines: [{ text, x0, x1 }], width: of the page. */
+export function joinLines(lines, width = 0) {
+  const list = lines.map((l) => ({ ...l, text: plainDigits(l.text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')).replace(/\s+/g, ' ').trim() })).filter((l) => /[\p{L}\p{N}]/u.test(l.text));
+  if (!list.length) return '';
+  let left = Math.min(...list.map((l) => l.x0)), right = Math.max(...list.map((l) => l.x1));
+  const rtl = ARABIC.test(list.map((l) => l.text).join('')), edge = (right - left) * 0.12, near = (l) => (rtl ? l.x0 - left < edge : right - l.x1 < edge);
+  // When few lines end together, the longest one may simply be long. Then the text is expected to have equal margins.
+  if (width && list.filter(near).length < Math.max(3, list.length / 3)) { if (rtl) left = Math.min(left, width - right); else right = Math.max(right, width - left); }
+  let out = '';
+  list.forEach((l, i) => {
+    const before = list[i - 1], full = before && near(before);
+    const goesOn = full && !/[.!?؟:؛]$/.test(before.text) && !/^\p{Lu}/u.test(l.text) && !/^(?:[-•*–▪]|\d{1,2}[.)-]\s)/.test(l.text) && !/^[^:]{2,40}\s*:\s/.test(l.text);
+    if (goesOn && /\p{Ll}-$/u.test(out)) out = out.slice(0, -1) + l.text; // a word cut by a hyphen
+    else out += (i ? (goesOn ? ' ' : '\n') : '') + l.text;
+  });
+  return out;
+}
+
+const HEADING = /^(?:ال)?(?:درس|وحدة|محور|فصل|باب|تمرين|نشاط)(?:\s|$)|^(?:leçon|chapitre|unité|exercice|lesson|chapter|unit|exercise)(?:\s|$)/i;
+
 /** Rules, tried in order on each line: question and answer, "term: meaning", "X is Y", a missing number, a missing word. */
 export function makeCards(text) {
   const cards = [], used = new Set();
@@ -13,6 +36,7 @@ export function makeCards(text) {
     front = front.trim(); back = back.trim().replace(/[.،,؛;]+$/, '');
     if (front && back && !used.has(front) && cards.length < 200) { used.add(front); cards.push({ front: front.slice(0, 500), back: back.slice(0, 1000) }); }
   };
+  text = plainDigits(text);
   const lines = text.split(/\r?\n/).map((l) => l.replace(/^\s*(?:[-•*–▪]|\d{1,2}[.)-])\s+/, '').trim()).filter(Boolean);
   const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
   const seen = {};
@@ -25,6 +49,7 @@ export function makeCards(text) {
       continue;
     }
     const term = /^([^:]{2,60}?)\s*:\s+(.{3,})$/.exec(lines[i]);
+    if (term && HEADING.test(term[1])) continue; // a title, not a definition
     if (term && words(term[1]).length <= 6) { add(ask(term[1]), term[2]); continue; }
 
     for (const sentence of lines[i].split(/(?<=[.!؟?؛])\s+/)) {

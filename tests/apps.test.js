@@ -4,9 +4,10 @@ import { describe, duplicates, parseCsv, summarize, toCsv, toDate, toNumber } fr
 import { add, clean, isLate, move, rename } from '../apps/lawha/board.js';
 import { ahead, chain, checkTicket, cleanTicket, compare, newLog, replay, seal, ticketFor } from '../apps/dala/queue.js';
 import { pack, unpack } from '../assets/pack.js';
-import { clean as cleanImage, findCorners, homography, sheetSize, straighten } from '../apps/milaffi/image.js';
+import { clean as cleanImage, findCorners, homography, sheetSize, straighten } from '../assets/image.js';
 import { fitSize, makePdf } from '../apps/milaffi/pdf.js';
-import { addDays, cleanDeck, forecast, makeCards, newCard, review, streak } from '../apps/raji/study.js';
+import { isRight, makeQuiz, plain } from '../apps/raji/quiz.js';
+import { addDays, cleanDeck, forecast, joinLines, makeCards, newCard, review, streak } from '../apps/raji/study.js';
 import { maze, search } from '../apps/masar/search.js';
 import { cleanCv, exampleCv, split } from '../apps/sira/cv.js';
 
@@ -171,4 +172,34 @@ test('raji: forecast, streak and damaged files', () => {
   assert.equal(cleanDeck({ name: 'x', cards: [{ front: 1 }] }, '2026-12-24'), null);
   const deck = cleanDeck({ name: 'x', exam: 'no', cards: [null, { front: 'a', back: 'b', ease: 99, due: 'z', interval: -4, evil: 1 }] }, '2026-12-24');
   assert.deepEqual(deck, { name: 'x', exam: '', cards: [{ front: 'a', back: 'b', due: '2026-12-24', interval: 0, ease: 5, reps: 0, lapses: 0 }] });
+});
+
+test('raji: joins the lines of a photographed page', () => {
+  const ar = [['الدرس الأول: الخلية', 400, 900], ['الخلية هي أصغر وحدة بنائية ووظيفية', 102, 900], ['في الكائن الحي.', 600, 900], ['النواة: مركز \u200fالتحكم في الخلية وفيها المادة', 100, 900], ['الوراثية', 700, 900], ['— —', 100, 200], ['سنة ١٩٦٢', 600, 900]].map(([text, x0, x1]) => ({ text, x0, x1 }));
+  assert.equal(joinLines(ar), 'الدرس الأول: الخلية\nالخلية هي أصغر وحدة بنائية ووظيفية في الكائن الحي.\nالنواة: مركز التحكم في الخلية وفيها المادة الوراثية\nسنة 1962');
+  assert.equal(joinLines([{ text: 'La cellule est la plus petite uni-', x0: 0, x1: 100 }, { text: 'té du vivant', x0: 0, x1: 40 }, { text: 'Titre', x0: 0, x1: 20 }]), 'La cellule est la plus petite unité du vivant\nTitre');
+  const short = [{ text: 'Photosynthesis: how plants make food', x0: 100, x1: 700 }, { text: 'Water boils at 100 degrees.', x0: 100, x1: 500 }];
+  assert.equal(joinLines(short, 1200).split('\n').length, 2); // a long line, not a cut one
+  assert.equal(joinLines([short[0], { text: 'using sunlight', x0: 100, x1: 300 }], 800).split('\n').length, 1);
+  assert.equal(joinLines([]), '');
+  assert.deepEqual(makeCards(joinLines(ar)).map((c) => c.front), ['ما هي الخلية؟', 'ما المقصود بـ«النواة»؟']);
+});
+test('raji: quiz questions always have one right answer', () => {
+  const cards = makeCards('اندلعت الثورة في أول نوفمبر 1954.\nاستقلت الجزائر في 5 جويلية 1962.\nالنواة: مركز التحكم في الخلية وفيها المادة الوراثية\nالميتوكوندريا: عضية تنتج الطاقة داخل الخلية\nالخلية هي أصغر وحدة في الكائن الحي.\nما عاصمة الجزائر؟\nمدينة الجزائر');
+  const kinds = new Set();
+  for (let i = 0; i < 300; i++) for (const q of makeQuiz(cards)) {
+    kinds.add(q.type);
+    if (q.type === 'choice') { assert.equal(q.options[q.answer], q.back); assert.equal(new Set(q.options.map(plain)).size, q.options.length); assert.ok(q.options.length >= 3); }
+    if (q.type === 'truefalse') assert.equal(q.answer, plain(q.shown) === plain(q.back));
+    assert.ok(isRight(q, q.answer) && cards[q.at].front === q.front);
+  }
+  assert.equal(kinds.size, 3);
+  assert.equal(makeQuiz(cards, 3).length, 3);
+  assert.equal(makeQuiz([{ front: 'a', back: 'a long answer that stands alone' }]).length, 0);
+  assert.equal(makeQuiz(cards.map((c, i) => ({ ...c, lapses: i === 4 ? 3 : 0 })))[0].at, 4);
+});
+test('raji: typed answers forgive spelling, not facts', () => {
+  const ok = (answer, given) => isRight({ type: 'type', answer }, given);
+  assert.ok(ok('مدينة الجزائر', 'مدينه جزائر') && ok('الأوراس', 'الاوراس') && ok('Énergie', 'energie') && ok('1962', '١٩٦٢') && ok('Oxygen', 'oxigen') && ok('la cellule', 'Cellule'));
+  assert.ok(!ok('1962', '1961') && !ok('1962', '') && !ok('نواة', 'خلية') && !ok('Oxygen', 'hydrogen'));
 });
