@@ -1,5 +1,5 @@
 // Reads the text of a printed page from a photo, inside the browser. The engine (about 5 to 8 MB) loads on first use.
-import { clean, findCorners, sheetSize, straighten } from '../../assets/image.js';
+import { clean, findCorners, sheetSize, straighten, tiltOf } from '../../assets/image.js';
 import { joinLines } from './study.js';
 
 const WHOLE = [[0, 0], [1, 0], [1, 1], [0, 1]], FOLDER = new URL('ocr/', import.meta.url).href;
@@ -15,6 +15,16 @@ async function flatten(file) {
   return canvas;
 }
 
+/** The picture turned by some degrees, on a white page large enough to hold it. */
+function turned(canvas, degrees) {
+  const angle = (degrees * Math.PI) / 180, sin = Math.abs(Math.sin(angle)), cos = Math.abs(Math.cos(angle)), out = document.createElement('canvas');
+  out.width = Math.round(canvas.width * cos + canvas.height * sin); out.height = Math.round(canvas.width * sin + canvas.height * cos);
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.translate(out.width / 2, out.height / 2); ctx.rotate(angle); ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+
 /** language: 'ara', 'fra', 'eng' or two joined by '+'. progress(page, share) runs often. Returns [{ text, confidence }], or { failed } for a file that is not a picture. */
 export async function readPhotos(files, language, progress) {
   const { default: Tesseract } = await import('./ocr/tesseract.esm.min.js');
@@ -26,8 +36,18 @@ export async function readPhotos(files, language, progress) {
       progress(page, 0);
       let picture;
       try { picture = await flatten(file); } catch { out.push({ failed: file.name }); page++; continue; }
-      const { data } = await worker.recognize(picture, {}, { text: true, blocks: true });
-      const blocks = (data.blocks ?? []).map((b) => joinLines(b.paragraphs.flatMap((p) => p.lines).map((l) => ({ text: l.text, x0: l.bbox.x0, x1: l.bbox.x1 })), picture.width));
+      const look = async (canvas) => {
+        const tilt = tiltOf(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+        if (tilt) canvas = turned(canvas, -tilt);
+        return { width: canvas.width, ...(await worker.recognize(canvas, { rotateAuto: true }, { text: true, blocks: true })).data };
+      };
+      let data = await look(picture);
+      for (const degrees of [90, 270, 180]) { // an unreadable page may be on its side or upside down
+        if (data.confidence >= 65) break;
+        const other = await look(turned(picture, degrees));
+        if (other.confidence > data.confidence) data = other;
+      }
+      const blocks = (data.blocks ?? []).map((b) => joinLines(b.paragraphs.flatMap((p) => p.lines).map((l) => ({ text: l.text, x0: l.bbox.x0, x1: l.bbox.x1 })), data.width));
       out.push({ text: blocks.filter(Boolean).join('\n'), confidence: data.confidence });
       page++;
     }

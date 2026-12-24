@@ -1,17 +1,17 @@
 import { $, el, icon, start } from './assets/base.js';
 import { PROJECTS } from './projects.js';
 
-const TESTS = 71; // 28 in Mizan, 22 for the browser apps and 21 for the Python tools
+const TESTS = 72; // 28 in Mizan, 23 for the browser apps and 21 for the Python tools
 const STACK = [['languages', ['Python', 'JavaScript', 'TypeScript', 'SQL']], ['front', ['React', 'Vite', 'HTML & CSS', 'Canvas', 'PWA']], ['back', ['FastAPI', 'Flask', 'PostgreSQL', 'SQLite', 'SQLAlchemy']], ['tools', ['Docker', 'GitHub Actions', 'Playwright', 'pytest', 'Render']]];
 const TEXTS = {
-  ar: { title: 'benchachourb', heading: 'أبني تطبيقات تحل مشاكل حقيقية', intro: 'منصات وأدوات بـ Python وJavaScript، بالعربية والإنجليزية. أغلبها يمكنك تجربته الآن في متصفحك.', cta: 'شاهد المشاريع',
+  ar: { title: 'benchachourb', heading: 'تطبيقات تحل مشاكل حقيقية', intro: 'منصات وأدوات بـ Python وJavaScript، بالعربية والإنجليزية. أغلبها يمكنك تجربته الآن في متصفحك.', cta: 'شاهد المشاريع',
     facts: ['مشروعًا', 'تعمل في المتصفح', 'اختبارًا آليًا'], projects: 'المشاريع', all: 'الكل', web: 'تطبيقات ويب', python: 'أدوات Python', open: 'جرّبه', code: 'الكود', details: 'التفاصيل',
-    about: 'كيف أعمل', aboutText: 'أبدأ من مشكلة يعرفها الناس، ثم أبني أبسط شيء يحلها جيدًا.', ways: ['أختبر الكود، وأجرّب التطبيق كما سيستعمله الناس.', 'لا أجمع بيانات لا أحتاجها: أغلب تطبيقاتي بلا خادم.', 'العربية واتجاهها جزء من التصميم من البداية.', 'أكتب بوضوح ما لا يستطيع المشروع فعله.'],
-    languages: 'اللغات', front: 'الواجهات', back: 'الخادم وقواعد البيانات', tools: 'النشر والاختبار', contact: 'هل لديك مشروع؟', contactText: 'راسلني عبر GitHub.' },
-  en: { title: 'benchachourb', heading: 'I build apps that solve real problems', intro: 'Platforms and tools in Python and JavaScript, in Arabic and English. You can try most of them in your browser now.', cta: 'See the projects',
+    about: 'عن المشاريع', aboutText: 'كل مشروع يحل مشكلة واحدة واضحة، والكود كله متاح.', ways: ['لكل مشروع اختبارات آلية.', 'أغلب التطبيقات بلا خادم، فبياناتك تبقى في جهازك.', 'الموقع والتطبيقات بالعربية والإنجليزية.', 'صفحة كل مشروع تذكر حدوده إن وُجدت.'],
+    languages: 'اللغات', front: 'الواجهات', back: 'الخادم وقواعد البيانات', tools: 'النشر والاختبار', contact: 'الكود', contactText: 'كل المشاريع منشورة على GitHub.' },
+  en: { title: 'benchachourb', heading: 'Apps that solve real problems', intro: 'Platforms and tools in Python and JavaScript, in Arabic and English. You can try most of them in your browser now.', cta: 'See the projects',
     facts: ['projects', 'run in the browser', 'automated tests'], projects: 'Projects', all: 'All', web: 'Web apps', python: 'Python tools', open: 'Try it', code: 'Code', details: 'Details',
-    about: 'How I work', aboutText: 'I start from a problem people know, then build the simplest thing that solves it well.', ways: ['I test the code, and try the app the way people will use it.', 'I do not collect data I do not need: most of my apps have no server.', 'Arabic and its direction are part of the design from the start.', 'I write clearly what a project cannot do.'],
-    languages: 'Languages', front: 'Interfaces', back: 'Server and databases', tools: 'Delivery and testing', contact: 'Have a project in mind?', contactText: 'Reach me on GitHub.' },
+    about: 'About the projects', aboutText: 'Each project solves one clear problem, and all the code is available.', ways: ['Every project has automated tests.', 'Most apps have no server, so your data stays on your device.', 'The site and the apps are in Arabic and English.', 'Each project page states its limits where it has any.'],
+    languages: 'Languages', front: 'Interfaces', back: 'Server and databases', tools: 'Delivery and testing', contact: 'The code', contactText: 'Every project is published on GitHub.' },
 };
 let kind = 'all';
 

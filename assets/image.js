@@ -154,3 +154,23 @@ export function clean(data, w, h, mode) {
   }
   return out;
 }
+
+/** How many degrees the lines of text lean, from -15 to 15. Straight lines give the sharpest change between text rows and gaps. */
+export function tiltOf(data, width, height) {
+  const step = Math.max(1, Math.round(Math.max(width, height) / 800)), dark = [];
+  const w = Math.floor(width / step), h = Math.floor(height / step), gray = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) gray[y * w + x] = luma(data, (y * step * width + x * step) * 4);
+  // A dark dot is one much darker than the paper a few pixels above or below, so shadows do not count.
+  for (let y = 6; y < h - 6; y++) for (let x = 0; x < w; x++) if (gray[y * w + x] < 0.7 * Math.max(gray[(y - 6) * w + x], gray[(y + 6) * w + x])) dark.push(x - w / 2, y - h / 2);
+  if (dark.length < 400) return 0;
+  const sharpness = (degrees) => {
+    const sin = Math.sin((degrees * Math.PI) / 180), cos = Math.cos((degrees * Math.PI) / 180), rows = new Float64Array(w + h);
+    for (let i = 0; i < dark.length; i += 2) rows[Math.round(dark[i + 1] * cos - dark[i] * sin + (w + h) / 2)]++;
+    let sum = 0;
+    for (let i = 1; i < rows.length; i++) sum += (rows[i] - rows[i - 1]) ** 2;
+    return sum;
+  };
+  let best = 0, top = sharpness(0) * 1.05; // turn only for a clear gain
+  for (const [from, to, by] of [[-15, 15, 1], [-0.8, 0.8, 0.2]]) { const middle = by === 1 ? 0 : best; for (let d = middle + from; d <= middle + to + 1e-9; d += by) { const v = sharpness(d); if (v > top) { top = v; best = d; } } }
+  return best;
+}
