@@ -1,4 +1,0 @@
-fastapi>=0.110
-uvicorn
-httpx
-pytest

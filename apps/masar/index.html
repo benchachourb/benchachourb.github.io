@@ -4,27 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مسار</title>
-<meta name="description" content="Watch path-finding algorithms work">
-<link rel="icon" href="../../assets/icon.svg">
-<link rel="stylesheet" href="../../assets/base.css">
-<link rel="stylesheet" href="style.css">
+<script>location.replace('/masar/' + location.search + location.hash);</script>
 </head>
-<body>
-<header class="bar"></header>
-<main class="app">
-  <p data-t="intro"></p>
-  <div class="card row">
-    <select id="algorithm" data-label="algorithm"></select>
-    <button id="run" class="primary" type="button" data-t="run"></button>
-    <button id="maze" type="button" data-t="maze"></button>
-    <button id="scatter" type="button" data-t="scatter"></button>
-    <button id="clear" type="button" data-t="clear"></button>
-    <span class="row" id="tools" role="group" data-label="draw"></span>
-  </div>
-  <canvas id="grid" class="card" dir="ltr" role="img" data-label="intro"></canvas>
-  <div class="row small legend" id="legend"></div>
-  <section class="card"><h2 data-t="compare"></h2><div id="stats" class="table"></div><p class="muted small" data-t="note"></p></section>
-</main>
-<script type="module" src="app.js"></script>
-</body>
+<body><p><a href="/masar/">مسار انتقل إلى هنا. Masar has moved here.</a></p></body>
 </html>

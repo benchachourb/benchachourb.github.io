@@ -10,16 +10,16 @@ My portfolio: **https://benchachourb.github.io**
 | **Dala** | A tamper-evident queue run by the people who wait | [Open](https://benchachourb.github.io/dala/) · [repository](https://github.com/benchachourb/dala) |
 | Bayan | Explore a CSV file in the browser | [Open](https://benchachourb.github.io/bayan/) · [repository](https://github.com/benchachourb/bayan) |
 | Sira | Make a CV and print it as a PDF | [Open](https://benchachourb.github.io/sira/) · [repository](https://github.com/benchachourb/sira) |
-| Masar | Compare path-finding algorithms | [Open](https://benchachourb.github.io/apps/masar/) · `apps/masar` |
-| Lawha | Task board | [Open](https://benchachourb.github.io/apps/lawha/) · `apps/lawha` |
-| Kashaf | Arabic search engine (Python) | `projects/kashaf` |
-| Raqib | Website monitor (Python) | `projects/raqib` |
-| Flous | Expense tracker (Flask) | `projects/flous` |
-| Shortlink | URL shortener API (FastAPI) | `projects/shortlink` |
+| Masar | Compare path-finding algorithms | [Open](https://benchachourb.github.io/masar/) · [repository](https://github.com/benchachourb/masar) |
+| Lawha | Task board | [Open](https://benchachourb.github.io/lawha/) · [repository](https://github.com/benchachourb/lawha) |
+| Kashaf | Arabic search engine (Python) | [repository](https://github.com/benchachourb/kashaf) |
+| Raqib | Website monitor (Python) | [repository](https://github.com/benchachourb/raqib) |
+| Flous | Expense tracker (Flask) | [repository](https://github.com/benchachourb/flous) |
+| Shortlink | URL shortener API (FastAPI) | [repository](https://github.com/benchachourb/shortlink) |
 
 The browser apps use plain JavaScript modules: no framework, no build step, and no data leaves the browser.
 Flous and Shortlink have no sign-in, so run them on your own computer only.
 
-Tests: `npm test` for the apps, and `python -m pytest` inside each folder of `projects`.
+Every project has its own repository, with its tests. This one holds only the portfolio page.
 To add a project to the home page, edit the list in `projects.js`.
 The GitHub profile page is in its own repository, `benchachourb/benchachourb`.

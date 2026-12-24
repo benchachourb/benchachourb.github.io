@@ -1,4 +1,0 @@
-:root{--wall:#33445a;--sand:#e8c987;--seen:#a9cdf6;--path:#f47230;--begin:#0a8f3c;--end:#c22f2f}
-:root[data-theme=dark]{--wall:#75859a;--sand:#6e5a2c;--seen:#22466e;--path:#f58a52;--begin:#4bcb74;--end:#ff7777}
-#algorithm{width:auto}#grid{width:100%;padding:0;touch-action:none;cursor:crosshair}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-inline-end:6px;vertical-align:-2px}

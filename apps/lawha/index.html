@@ -4,19 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة</title>
-<meta name="description" content="A task board that stays in your browser">
-<link rel="icon" href="../../assets/icon.svg">
-<link rel="stylesheet" href="../../assets/base.css">
-<link rel="stylesheet" href="style.css">
+<script>location.replace('/lawha/' + location.search + location.hash);</script>
 </head>
-<body>
-<header class="bar"></header>
-<main class="app">
-  <form id="add" class="card add"><input name="text" required maxlength="200" data-label="task" autocomplete="off"><select name="priority" data-label="priority"></select><input name="due" type="date" data-label="due"><button class="primary" data-t="add"></button></form>
-  <div class="row"><input id="search" type="search" data-label="search"><span id="progress" class="muted"></span><button id="undo" type="button" data-t="undo"></button></div>
-  <div id="board" class="board"></div>
-  <p class="muted small" data-t="note"></p>
-</main>
-<script type="module" src="app.js"></script>
-</body>
+<body><p><a href="/lawha/">لوحة انتقلت إلى هنا. Lawha has moved here.</a></p></body>
 </html>
