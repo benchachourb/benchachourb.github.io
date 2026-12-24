@@ -5,6 +5,7 @@ My portfolio: **https://benchachourb.github.io**
 | Project | What it does | Where |
 |---|---|---|
 | **Mizan** | Shop management platform (FastAPI, React, TypeScript) | [Demo](https://mizan-demo-ydcu.onrender.com) · [Code](https://github.com/benchachourb/mizan) |
+| **Dala** | A tamper-evident queue run by the people who wait | [Open](https://benchachourb.github.io/apps/dala/) · [`apps/dala`](apps/dala) |
 | Bayan | Explore a CSV file in the browser | [Open](https://benchachourb.github.io/apps/bayan/) · `apps/bayan` |
 | Sira | Make a CV and print it as a PDF | [Open](https://benchachourb.github.io/apps/sira/) · `apps/sira` |
 | Masar | Compare path-finding algorithms | [Open](https://benchachourb.github.io/apps/masar/) · `apps/masar` |

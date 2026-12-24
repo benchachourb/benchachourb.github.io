@@ -3,6 +3,7 @@ import { $, el, start } from './assets/base.js';
 // To add a project: one entry here and one picture in media/ (two if `shots` is true: name-ar and name-en).
 const CODE = 'https://github.com/benchachourb/benchachourb.github.io/tree/main/';
 const PROJECTS = [
+  { id: 'dala', kind: 'web', app: true, tech: 'JavaScript · SHA-256 · QR · PWA', ar: ['الدالة', 'طابور ينظّمه المنتظرون بأنفسهم أمام أي إدارة. إذا أضاف أحد اسمًا قبلك، يكشفه هاتفك، وكل ذلك دون خادم.'], en: ['Dala', 'A queue run by the people who wait outside an office. If someone is slipped in ahead of you, your phone notices. No server.'] },
   { id: 'bayan', kind: 'web', app: true, tech: 'JavaScript · CSV', ar: ['بيان', 'افتح ملف CSV لترى إحصاءاته ورسمه وتصفّي أسطره، دون إرساله إلى أي خادم.'], en: ['Bayan', 'Open a CSV file to see its statistics and chart and filter its rows, without sending it anywhere.'] },
   { id: 'sira', kind: 'web', app: true, tech: 'JavaScript · Print CSS', ar: ['سيرة', 'اكتب سيرتك الذاتية بالعربية أو الفرنسية أو الإنجليزية واطبعها PDF.'], en: ['Sira', 'Write your CV in Arabic, French or English and print it as a PDF.'] },
   { id: 'masar', kind: 'web', app: true, tech: 'JavaScript · Canvas · A*', ar: ['مسار', 'ارسم خريطة وقارن بين أربع خوارزميات تبحث عن الطريق.'], en: ['Masar', 'Draw a map and compare four path-finding algorithms on it.'] },
