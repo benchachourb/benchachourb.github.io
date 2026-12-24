@@ -12,7 +12,7 @@ start({
   document.title = `${t.name} — benchachourb`;
   $('meta[name=description]').content = t.short;
   $('#project').replaceChildren(
-    el('section', { className: 'top' }, el('div', { className: 'wrap' }, el('h1', { textContent: t.name }), el('p', { className: 'lead', textContent: t.short }), el('p', { className: 'tech', dir: 'ltr', textContent: p.tech }),
+    el('section', { className: 'top' }, el('div', { className: 'wrap' }, el('h1', { textContent: t.name }), el('p', { className: 'lead', textContent: t.short }), el('p', { className: 'tech', dir: 'ltr', textContent: p.tech.replaceAll(' · ', ', ') }),
       el('div', { className: 'row' }, ...(p.open ? [el('a', { className: 'button primary', href: p.open }, icon('open'), t.open)] : []), el('a', { className: 'button', href: p.code }, icon('code'), t.code)))),
     el('section', { className: 'wrap shot stack' }, p.open ? el('a', { className: 'frame', href: p.open }, picture(p.shot(lang))) : el('div', { className: 'frame' }, picture(p.shot(lang))), (p.more?.(lang) ?? []).map((src) => el('div', { className: 'frame' }, picture(src)))),
     el('section', { className: 'wrap story' }, el('div', {}, el('h2', { textContent: t.why2 }), el('p', { textContent: t.why }), t.note && el('p', { className: 'note', textContent: t.note })), el('div', {}, el('h2', { textContent: t.what }), el('ul', { className: 'ticks' }, t.points.map((x) => el('li', {}, icon('check'), el('span', { textContent: x })))))),
