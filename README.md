@@ -5,7 +5,7 @@ My portfolio: **https://benchachourb.github.io**
 | Project | What it does | Where |
 |---|---|---|
 | **Mizan** | Shop management platform (FastAPI, React, TypeScript) | [Demo](https://mizan-demo-ydcu.onrender.com) · [Code](https://github.com/benchachourb/mizan) |
-| **Milaffi** | Photos of documents to one PDF under a size limit | [Open](https://benchachourb.github.io/apps/milaffi/) · [`apps/milaffi`](apps/milaffi) |
+| **Milaffi** | Photos of documents to one PDF under a size limit | [Open](https://benchachourb.github.io/milaffi/) · [repository](https://github.com/benchachourb/milaffi) |
 | **Raji** | Turns photos of a lesson into cards and quizzes with spaced repetition, reads Arabic handwriting, and makes exercises for every chapter of first-year computer science | [Open](https://benchachourb.github.io/raji/) · [Code](https://github.com/benchachourb/raji) |
 | **Dala** | A tamper-evident queue run by the people who wait | [Open](https://benchachourb.github.io/apps/dala/) · [`apps/dala`](apps/dala) |
 | Bayan | Explore a CSV file in the browser | [Open](https://benchachourb.github.io/apps/bayan/) · `apps/bayan` |
