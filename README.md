@@ -12,6 +12,8 @@ My portfolio: **https://benchachourb.github.io**
 | Sira | Make a CV and print it as a PDF | [Open](https://benchachourb.github.io/sira/) · [repository](https://github.com/benchachourb/sira) |
 | Masar | Compare path-finding algorithms | [Open](https://benchachourb.github.io/masar/) · [repository](https://github.com/benchachourb/masar) |
 | Lawha | Task board | [Open](https://benchachourb.github.io/lawha/) · [repository](https://github.com/benchachourb/lawha) |
+| CodeContext | Why a function is written that way, and what breaks if you change it (CLI and VS Code) | [repository](https://github.com/benchachourb/codecontext) |
+| Miraa | Finds Arabic and right-to-left bugs on web pages (CLI) | [repository](https://github.com/benchachourb/miraa) |
 | Kashaf | Arabic search engine (Python) | [repository](https://github.com/benchachourb/kashaf) |
 | Raqib | Website monitor (Python) | [repository](https://github.com/benchachourb/raqib) |
 | Flous | Expense tracker (Flask) | [repository](https://github.com/benchachourb/flous) |
