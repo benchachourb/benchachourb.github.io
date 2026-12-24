@@ -1,6 +1,7 @@
 // Structure machine 1 and 2: number systems, codes, Boolean algebra, combinational and sequential circuits.
 import { bitsOf, down, inside, int, pick, show, shuffle, simplest, termText, up } from './maths.js';
 import { BASE, T, base, code, column, group, pad, range, table } from './kit.js';
+import { decoder, ual } from './ual.js';
 
 function toBase(r, level) {
   const b = level === 1 ? 2 : pick(r, level === 2 ? [2, 8, 16] : [8, 16]), n = int(r, ...[[10, 63], [64, 255], [300, 4000]][level - 1]), rows = [];
@@ -185,6 +186,7 @@ export const machine = [
     { name: T('تمثيل المعلومة', 'Representing information'), fr: 'La représentation de l’information', types: [t('codes', 'شفرات BCD وGray وزيادة 3', 'BCD, Gray and excess-3 codes', codes), t('ascii', 'شفرة ASCII', 'ASCII code', ascii), t('negative', 'تمثيل عدد سالب: SVA وCp1 وCp2', 'Writing a negative number', negative), t('decode', 'قراءة SVA وCp1 وCp2', 'Reading a signed number', decode), t('signedMaths', 'الجمع في Cp2 والتجاوز', 'Adding in two’s complement', signedMaths), t('fixedPoint', 'الفاصلة الثابتة', 'Fixed point', fixedPoint), t('ieee', 'الفاصلة العائمة IEEE 754', 'IEEE 754 floating point', ieee), t('ieeeRead', 'قراءة عدد IEEE 754', 'Reading an IEEE 754 number', ieeeRead)] },
     { name: T('جبر بول', 'Boolean algebra'), fr: 'L’algèbre de Boole binaire', types: [t('gates', 'جدول الحقيقة: XOR وNAND وNOR', 'Truth tables: XOR, NAND, NOR', gates), t('canonical', 'الشكلان القانونيان', 'Canonical forms', canonical), t('nandOnly', 'دوال بـ NAND أو NOR فقط', 'NAND only or NOR only', nandOnly), t('boole', 'التبسيط بجدول كارنو', 'Karnaugh maps', boole)] }] },
   { name: 'Structure machine 2', chapters: [
-    { name: T('المنطق التوافقي', 'Combinational logic'), fr: 'La logique combinatoire', types: [t('adder', 'الجامع والطارح', 'Adders and subtractors', adder), t('mux', 'المنتقي (multiplexeur)', 'Multiplexers', mux), t('encoder', 'المشفّر ذو الأولوية', 'Priority encoders', encoder)] },
+    { name: T('المنطق التوافقي', 'Combinational logic'), fr: 'La logique combinatoire', types: [t('adder', 'الجامع والطارح', 'Adders and subtractors', adder), t('mux', 'المنتقي (multiplexeur)', 'Multiplexers', mux), t('decoder', 'المفكّك (décodeur)', 'Decoders', decoder), t('encoder', 'المشفّر ذو الأولوية', 'Priority encoders', encoder)],
+      problems: [t('ual', 'وحدة الحساب والمنطق (UAL) بمفكّك', 'An ALU driven by a decoder', ual)] },
     { name: T('المنطق التعاقبي', 'Sequential logic'), fr: 'La logique séquentielle', types: [t('flipflop', 'القلابات RS وJK وD', 'RS, JK and D flip-flops', flipflop), t('register', 'سجلات الإزاحة', 'Shift registers', register), t('memory', 'الذاكرات', 'Memories', memory), t('excitation', 'جدول إثارة القلابات', 'Excitation tables', excitation), t('automaton', 'تحليل دارة تعاقبية', 'Analysing a sequential circuit', automaton), t('counter', 'العدادات', 'Counters', counter)] }] },
 ];

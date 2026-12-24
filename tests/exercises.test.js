@@ -62,6 +62,7 @@ const truth = (s, names = [...new Set(s.match(/[A-Z]/g))].sort()) => { const f =
 /** C programs wait here, and the last test compiles and runs them. */
 const programs = [], inC = (e) => { if (!e.c) return null; const shown = e.show.at(-1).code; assert.equal(shown.ar, shown.en); assert.ok(e.c.startsWith(shown.en)); programs.push(e); return true; };
 const PROOF = {
+  decoder: (e) => { const s = e.show[0]; if (e.decoder === 'sum') { const column = truth(s.split(' = ')[1], ['A', 'B', 'C']); return e.answer === [...column].flatMap((v, n) => (v === '1' ? [n] : [])).join(' '); } const [, bits] = /= ([01]+)/.exec(s), on = /E = 0/.test(s) ? 0 : 1; return e.answer.length === 2 ** bits.length && [...e.answer].every((v, i) => Number(v) === (on && i === parseInt(bits, 2) ? 1 : 0)); },
   toBase: (e) => parseInt(e.answer, Number({ '₂': 2, '₈': 8, '₁₆': 16 }[e.show[0].split(')').at(-1)])) === Number(/\d+/.exec(e.show[0])[0]),
   fromBase: (e) => { const [, d, b] = /\((\w+)\)([₀-₉]+)/.exec(e.show[0]); return parseInt(d, { '₂': 2, '₈': 8, '₁₆': 16 }[b]) === Number(e.answer); },
   binHex: (e) => { const [, d, b, c] = /\(([\w ]+)\)([₀-₉]+) = \( \? \)([₀-₉]+)/.exec(e.show[0]), B = { '₂': 2, '₈': 8, '₁₆': 16 }; return parseInt(d.replace(/ /g, ''), B[b]) === parseInt(e.answer, B[c]); },
@@ -154,6 +155,32 @@ for (const subject of SUBJECTS) test(`raji: every ${subject.id} exercise has the
     assert.equal(PROOF[type](e), true, seen); assert.equal(check(e, e.answer), true, seen);
     assert.ok(e.ask.ar && e.ask.en && e.steps.length && !/NaN|undefined|Infinity|\[object/.test(JSON.stringify(e)), seen);
   }
+});
+/** The problem is solved again from its drawing: the four blocks and the given values. */
+const BLOCK = { and: 'AB', or: 'A+B', notb: "B'", nota: "A'", nand: "(AB)'", nor: "(A+B)'", add: 'A⊕B' };
+test('raji: every question of the ALU problem has the right answer', () => {
+  const [machine] = SUBJECTS;
+  for (const level of [1, 2, 3]) for (let n = 0; n < 200; n++) {
+    const list = makeSet('machine', 'ual', level, 5), ops = list[0].show[0].circuit, block = ops.map((o) => logicOf(BLOCK[o]));
+    assert.equal(list.length, 6 + level); assert.equal(new Set(ops).size, 4); assert.ok(list.every((e) => e.show[0].circuit === ops && e.type === 'ual'));
+    const command = (e) => parseInt(/c₁c₀ = ([01]{2})/.exec(e.show[1])[1], 2), [, a, b] = /a = (\d),\s+b = (\d)/.exec(list[2].show[2]).map(Number), k = command(list[0]);
+    const X = block.map((f) => f({ A: a, B: b }));
+    assert.equal(list[0].answer, [0, 1, 2, 3].map((i) => Number(i === k)).join(''));
+    assert.equal(list[1].options[list[1].answer].en.split(':')[0], { and: 'AND', or: 'OR', notb: 'NOT b', nota: 'NOT a', nand: 'NAND', nor: 'NOR', add: 'Sum' }[ops[k]]);
+    assert.equal(list[2].answer, X.join(''));
+    assert.equal(list[3].answer, X.map((v, i) => (i === k ? v : 0)).join(''));
+    const column = (i) => [0, 1, 2, 3].map((m) => block[i]({ A: m >> 1, B: m & 1 })).join('');
+    assert.equal(list[4].answer, column(command(list[4])));
+    const wanted = /`S = (.*?)`/.exec(list[5].ask.en)[1].toUpperCase();
+    assert.equal(truth(wanted, ['A', 'B']), column(parseInt(list[5].answer, 2)));
+    // only the right expression agrees with the circuit on all sixteen inputs
+    const whole = [...Array(16).keys()].map((m) => block[m >> 2]({ A: (m >> 1) & 1, B: m & 1 })).join('');
+    list[6].options.forEach((o, i) => assert.equal(truth(o.replace(/c₁/g, 'C').replace(/c₀/g, 'D').toUpperCase(), ['C', 'D', 'A', 'B']) === whole, i === list[6].answer, o));
+    if (level > 1) { const [, A, B] = /A = (\d{4}),\s+B = (\d{4})/.exec(list[7].show[1]), j = parseInt(/c₁c₀ = ([01]{2})/.exec(list[7].ask.en)[1], 2); assert.equal(list[7].answer, [0, 1, 2, 3].map((i) => block[j]({ A: Number(A[i]), B: Number(B[i]) })).join('')); }
+    if (level > 2) { const lines = Number(list[8].answer); assert.ok(2 ** lines >= list[8].operations && 2 ** (lines - 1) < list[8].operations); }
+    for (const e of list) assert.equal(check(e, e.answer), true);
+  }
+  assert.equal(machine.problems.length, 1);
 });
 test('raji: the C programs print the answers', { skip: spawnSync('gcc', ['--version']).status !== 0 && 'needs gcc' }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'raji-')), some = programs.filter((_, i) => i % 5 === 0); assert.ok(some.length > 300);

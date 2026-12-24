@@ -8,17 +8,21 @@ import { algo } from './algo.js';
 import { analysis } from './analysis.js';
 import { algebra } from './algebra.js';
 
-/** parts are the two semesters: [{ name, chapters: [{ name, fr, types: [[id, name, make]] }] }]. */
+/** parts are the two semesters: [{ name, chapters: [{ name, fr, types: [[id, name, make]], problems? }] }].
+ *  A problem is made like a type, but make gives the list of its questions, which follow one another. */
 export const SUBJECTS = [
   { id: 'machine', name: T('بنية الآلة', 'Computer structure'), fr: 'Structure machine', parts: machine },
   { id: 'algo', name: T('الخوارزميات وبنى المعطيات', 'Algorithms and data structures'), fr: 'Algorithmique et structures de données', parts: algo },
   { id: 'analysis', name: T('التحليل', 'Analysis'), fr: 'Analyse', parts: analysis },
   { id: 'algebra', name: T('الجبر', 'Algebra'), fr: 'Algèbre', parts: algebra },
-].map((s) => ({ ...s, types: s.parts.flatMap((p) => p.chapters.flatMap((c) => c.types)) }));
+].map((s) => ({ ...s, types: s.parts.flatMap((p) => p.chapters.flatMap((c) => c.types)), problems: s.parts.flatMap((p) => p.chapters.flatMap((c) => c.problems ?? [])) }));
 
-/** size exercises of one type, of one semester (its name), or of the whole subject when scope is empty. level: 1 to 3. */
+/** size exercises of one type, of one semester (its name), or of the whole subject when scope is empty. level: 1 to 3.
+ *  When scope is a problem, all its questions, whatever the size. */
 export function makeSet(subject, scope, level, size, r = Math.random) {
   const found = SUBJECTS.find((s) => s.id === subject), part = found.parts.find((p) => p.name === scope), all = part ? part.chapters.flatMap((c) => c.types) : found.types;
+  const problem = found.problems.find(([id]) => id === scope);
+  if (problem) return problem[2](r, level).map((q) => ({ ...q, type: scope, name: problem[1] }));
   const order = part || !scope ? shuffle(r, all) : all.filter(([id]) => id === scope), seen = new Set(), out = [];
   for (let tries = 0; out.length < size; tries++) {
     const [id, name, make] = order[out.length % order.length], ex = make(r, level), key = JSON.stringify([ex.show, ex.ask.en]);
