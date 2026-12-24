@@ -4,11 +4,13 @@ import { describe, duplicates, parseCsv, summarize, toCsv, toDate, toNumber } fr
 import { add, clean, isLate, move, rename } from '../apps/lawha/board.js';
 import { ahead, chain, checkTicket, cleanTicket, compare, newLog, replay, seal, ticketFor } from '../apps/dala/queue.js';
 import { pack, unpack } from '../assets/pack.js';
-import { clean as cleanImage, findCorners, homography, inkBox, sheetSize, straighten, tiltOf } from '../assets/image.js';
+import { clean as cleanImage, findCorners, homography, sheetSize, straighten, tiltOf } from '../assets/image.js';
 import { fitSize, makePdf } from '../apps/milaffi/pdf.js';
 import { isRight, makeQuiz, plain } from '../apps/raji/quiz.js';
 import { addDays, cleanDeck, forecast, joinLines, makeCards, newCard, review, streak } from '../apps/raji/study.js';
-import { ask, looksLikeKey, parseReply, requestFor } from '../apps/raji/hand.js';
+import { SUBJECTS, check, makeSet, tooLong } from '../apps/raji/exercises.js';
+import { readBoolean, simplest } from '../apps/raji/maths.js';
+import { listen, punctuate } from '../apps/raji/speech.js';
 import { maze, search } from '../apps/masar/search.js';
 import { cleanCv, exampleCv, split } from '../apps/sira/cv.js';
 
@@ -211,29 +213,110 @@ test('raji: measures how much the lines lean', () => {
   assert.equal(tiltOf(new Uint8ClampedArray(400 * 400 * 4).fill(255), 400, 400), 0);
 });
 
-test('raji: finds the writing on a mostly empty page', () => {
-  const w = 800, h = 1000, page = new Uint8ClampedArray(w * h * 4).fill(255), dot = (x, y) => page.fill(0, (y * w + x) * 4, (y * w + x) * 4 + 3);
-  assert.deepEqual(inkBox(page, w, h), [0, 0, w, h]);
-  for (let y = 0; y < h; y++) for (let x = 20; x < 24; x++) dot(x, y); // the notebook's red margin
-  for (let line = 0; line < 5; line++) for (let y = 0; y < 5; y++) for (let x = 200; x < 600; x++) if (x % 40 < 30) dot(x, 300 + line * 40 + y);
-  const [x, y, bw, bh] = inkBox(page, w, h);
-  assert.ok(x > 100 && x <= 200 && y > 200 && y <= 300 && x + bw >= 600 && y + bh >= 465 && bh < 300, String([x, y, bw, bh]));
+// The exercises are checked from what the student sees: the shown formula is evaluated, and the shown algorithm is run.
+const ASCII = { '−': '-', '×': '*', '·': '*', '√': 'Math.sqrt' };
+const toJs = (s) => s.replace(/[−×·√]/g, (c) => ASCII[c]).replace(/([⁰¹²³⁴-⁹])/g, (c) => `**${'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)}`).replace(/eˣ/g, 'Math.exp(x)').replace(/e\^\(/g, 'Math.exp(').replace(/\b(sin|cos)\(/g, 'Math.$1(').replace(/\bln\(/g, 'Math.log(')
+  .replace(/(\d)([xni](?![a-z]))/g, '$1*$2').replace(/(\d|\)|x)\s*(\((?!\*)|Math)/g, (m, a, b, at, all) => (/Math\.\w*$/.test(all.slice(0, at + 1)) ? m : `${a}*${b}`)).replace(/-(\w+)\*\*/g, '-1*$1**').replace(/\*-1\*/g, '*-1*');
+const evaluate = (s, x) => Function('x', 'n', `return ${toJs(s)}`)(x, x);
+const value = (s) => { const [n, d = 1] = s.split('/').map(Number); return n / d; };
+const near = (a, b, e = 1e-4) => Math.abs(a - b) <= e * Math.max(1, Math.abs(a), Math.abs(b));
+const run = (code, result) => { // turns the shown algorithm into JavaScript
+  const out = [], js = code.replace(/−/g, '-').split('\n').map((l) => l.trim()).map((l) => {
+    let m;
+    if ((m = /^function (\w)\(/.exec(l))) return `function ${m[1]}(n) {`;
+    if ((m = /^if (.*) then return (.*)$/.exec(l))) return `if (${m[1].replace('=', '===')}) return ${m[2]};`;
+    if ((m = /^return (.*)$/.exec(l))) return `return ${m[1]};`;
+    if ((m = /^for (\w) from (.*) to (\w+) do$/.exec(l))) return `for (let ${m[1]} = ${m[2]}; ${m[1]} <= ${m[3]}; ${m[1]}++) {`;
+    if ((m = /^while (.*) do$/.exec(l))) return `while (${m[1].replace('≥', '>=').replace('≠', '!==')}) {`;
+    if ((m = /^if (.*) then$/.exec(l))) return `if (${m[1].replace('mod', '%').replace(' = ', ' === ')}) {`;
+    if (l === 'else') return '} else {';
+    if (/^end/.test(l)) return '}';
+    if ((m = /^(\w) ← (.*)$/.exec(l))) return `${m[1]} = ${m[2].includes('div') ? `Math.trunc(${m[2].replace('div', '/')})` : m[2].replace('mod', '%')};`;
+    if ((m = /^(?:push|enqueue)\(\w, (\d+)\)$/.exec(l))) return `held.push(${m[1]});`;
+    if (/^write\(pop/.test(l)) return 'out.push(held.pop());';
+    if (/^write\(dequeue/.test(l)) return 'out.push(held.shift());';
+    throw new Error(`cannot run: ${l}`);
+  }).join('\n');
+  return Function('out', `let a, b, c, i, n, q, s, t; const held = [];\n${js}\nreturn ${result};`)(out);
+};
+const LETTER = { A: 0, B: 1, C: 2, D: 3 };
+const determinantOf = (m) => (m.length === 1 ? m[0][0] : m[0].reduce((s, v, j) => s + (j % 2 ? -v : v) * determinantOf(m.slice(1).map((row) => row.filter((_, k) => k !== j))), 0));
+const twos = (n, w) => BigInt.asUintN(w, BigInt(n)).toString(2).padStart(w, '0');
+const subsets = (n, k) => (k === 0 ? [[]] : n < k ? [] : [...subsets(n - 1, k), ...subsets(n - 1, k - 1).map((s) => [...s, n - 1])]);
+const PROOF = {
+  toBase: (e) => parseInt(e.answer, Number({ '₂': 2, '₈': 8, '₁₆': 16 }[e.show[0].split(')').at(-1)])) === Number(/\d+/.exec(e.show[0])[0]),
+  fromBase: (e) => { const [, d, b] = /\((\w+)\)([₀-₉]+)/.exec(e.show[0]); return parseInt(d, { '₂': 2, '₈': 8, '₁₆': 16 }[b]) === Number(e.answer); },
+  binHex: (e) => { const [, d, b, c] = /\(([\w ]+)\)([₀-₉]+) = \( \? \)([₀-₉]+)/.exec(e.show[0]), B = { '₂': 2, '₈': 8, '₁₆': 16 }; return parseInt(d.replace(/ /g, ''), B[b]) === parseInt(e.answer, B[c]); },
+  binaryMaths: (e) => { const [, a, op, b] = /^\s*(\d+)\n(\S)\s+(\d+)$/.exec(e.show[0].code.en), x = parseInt(a, 2), y = parseInt(b, 2); return parseInt(e.answer, 2) === { '+': x + y, '−': x - y, '×': x * y }[op]; },
+  codes: (e) => { if (/Gray/.test(e.ask.en)) { let n = parseInt(e.answer, 2), b = 0; for (; n; n >>= 1) b ^= n; return b === parseInt(e.show[0].slice(1), 2); } const add = /excess/.test(e.ask.en) ? 3 : 0; return e.answer.match(/.{4}/g).map((x) => parseInt(x, 2) - add).join('') === e.show[0]; },
+  negative: (e) => { const w = e.answer.length, n = Number(e.show[0].replace('−', '-')), v = parseInt(e.answer, 2); return w === Number(/on (\d+) bits/.exec(e.ask.en)[1]) && (/two’s/.test(e.ask.en) ? e.answer === twos(n, w) : /one’s/.test(e.ask.en) ? v === 2 ** w - 1 + n : e.answer[0] === '1' && v - 2 ** (w - 1) === -n); },
+  decode: (e) => { const raw = e.show[0].replace(' ', ''); return Number(BigInt.asIntN(raw.length, BigInt(`0b${raw}`))) === Number(e.answer); },
+  ieee: (e) => { const v = new DataView(new ArrayBuffer(4)); v.setFloat32(0, Number(e.show[0].replace('−', '-'))); return v.getUint32(0) === parseInt(e.answer, 16); },
+  boole: (e) => { const ones = /Σ\((.*)\)/.exec(e.show[0])[1].split(', ').map(Number), w = e.names.length; for (let n = 0; n < 2 ** w; n++) { const bit = (c) => (n >> (w - 1 - LETTER[c])) & 1; if (e.answer.split(' + ').some((t) => (t.match(/[A-D]'?/g) ?? []).every((x) => bit(x[0]) === (x[1] ? 0 : 1))) !== ones.includes(n)) return false; } return true; },
+  loop: (e) => run(e.show[0].code.en, 's') === Number(e.answer), while: (e) => run(e.show[0].code.en, /`(\w)`/.exec(e.ask.en)[1]) === Number(e.answer), nested: (e) => run(e.show[0].code.en, 'c') === Number(e.answer), recursion: (e) => run(e.show[0].code.en, /`(.*)`/.exec(e.ask.en)[1]) === Number(e.answer), stack: (e) => run(e.show[0].code.en, 'out').join(' ') === e.answer,
+  sorting: (e) => { const a = [...e.show[0].m[0]], b = e.answer.split(' ').map(Number), up = [...a].sort((x, y) => x - y), k = /first pass/.test(e.ask.en) ? 1 : 2; if (/selection/.test(e.ask.en)) return b.slice(0, k).join() === up.slice(0, k).join(); if (/insertion/.test(e.ask.en)) return b.join() === [...a.slice(0, k + 1).sort((x, y) => x - y), ...a.slice(k + 1)].join(); for (let p = 0; p < k; p++) for (let i = 1; i < a.length; i++) if (a[i - 1] > a[i]) a.splice(i - 1, 2, a[i], a[i - 1]); return a.join() === b.join(); },
+  binarySearch: (e) => { const a = e.show[0].m[1], x = Number(/`(\d+)`/.exec(e.ask.en)[1]), look = (g, d) => { if (g > d) return 0; const m = Math.floor((g + d) / 2); return a[m] === x ? 1 : 1 + (a[m] < x ? look(m + 1, d) : look(g, m - 1)); }; return look(0, a.length - 1) === Number(e.answer); },
+  cost: (e) => e.options.length === 4 && new Set(e.options).size === 4 && e.options[e.answer] === e.steps[0][1],
+  sequenceLimit: (e) => { const n = 1e6; return near(e.show[0].includes('√') ? evaluate(e.show[0].split(' = ')[1], 1e5) : evaluate(e.show[0].split(' = ')[1], n), value(e.answer), 1e-3); },
+  recurrence: (e) => { let u = Number(e.show[0].split(' = ')[1]); for (let i = 0; i < 400; i++) u = evaluate(e.show[1].split(' = ')[1].replace('uₙ', 'x').replace(')x', ')*x'), u); return near(u, value(e.answer)); },
+  functionLimit: (e) => { const h = 1e-4, f = e.show[0]; return near((evaluate(f, e.at + h) + evaluate(f, e.at - h)) / 2, value(e.answer), 1e-3); },
+  derivative: (e) => { const f = e.show[0].split(' = ')[1], h = 1e-5; return near((evaluate(f, e.at + h) - evaluate(f, e.at - h)) / (2 * h), value(e.answer)); },
+  tangent: (e) => { const f = e.show[0].split(' = ')[1], [m, p] = e.answer.split(' ').map(Number), h = 1e-5; return near(evaluate(f, e.at), m * e.at + p) && near((evaluate(f, e.at + h) - evaluate(f, e.at - h)) / (2 * h), m); },
+  integral: (e) => { const f = e.show[0].replace(/^∫₀?¹? ?/, '').replace(/ dx.*/, ''), n = 400, h = (e.to - e.from) / n; let s = 0; for (let i = 0; i <= n; i++) s += evaluate(f, e.from + i * h) * (i === 0 || i === n ? 1 : i % 2 ? 4 : 2); return near((s * h) / 3, value(e.answer)); },
+  taylor: (e) => { const f = e.show[0].split(' = ')[1], k = e.order, R = 0.1; // the polynomial through points near 0 has almost the same coefficients
+    const deg = 9, xs = Array.from({ length: deg + 1 }, (_, i) => R * Math.cos((Math.PI * (2 * i + 1)) / (2 * deg + 2))), c = xs.map((x) => evaluate(f, x)); for (let j = 1; j <= deg; j++) for (let i = deg; i >= j; i--) c[i] = (c[i] - c[i - 1]) / (xs[i] - xs[i - j]);
+    const p = Array(deg + 1).fill(0); for (let i = deg; i >= 0; i--) { for (let j = deg; j > 0; j--) p[j] = p[j - 1] - xs[i] * p[j]; p[0] = c[i] - xs[i] * p[0]; } return near(p[k], value(e.answer), 2e-2); },
+  series: (e) => { const [a, b, f] = e.sum; let s = 0; for (let k = a; k <= b; k++) s += f(k); const m = /(?:(\d+)·)?\((\d+)\/(\d+)\)ᵏ/.exec(e.show[0]); return near(s, value(e.answer)) && (m ? near(f(3), Number(m[1] ?? 1) * (m[2] / m[3]) ** 3) : e.show[0].includes(`${b}×${b + 1}`)); },
+  relation: (e) => { const p = [...e.show[1].matchAll(/\((\d),(\d)\)/g)].map((m) => [m[1], m[2]]), has = (a, b) => p.some(([x, y]) => x === a && y === b), E = e.show[0].match(/\d/g), all = (f) => E.every((a) => E.every((b) => f(a, b))), eq = E.every((a) => has(a, a)) && all((a, b) => E.every((c) => !has(a, b) || !has(b, c) || has(a, c))), sym = all((a, b) => has(a, b) === has(b, a)), anti = all((a, b) => a === b || !has(a, b) || !has(b, a)); return (eq && sym ? 0 : eq && anti ? 1 : 2) === e.answer; },
+  arithmetic: (e) => { const [a, b] = e.show[0].match(/\d+/g).map(Number), x = Number(e.answer); if (e.modulo) return (a * x) % e.modulo[1] === 1 && x < e.modulo[1] && a === e.modulo[0]; let g = 1; for (let d = 1; d <= b; d++) if (a % d === 0 && b % d === 0) g = d; return g === x; },
+  complexNumbers: (e) => { const read = (s) => { const t = s.replace(/−/g, '-').replace(/\s/g, ''), im = /([+-]?\d*)i$/.exec(t), b = im ? (im[1] === '' || im[1] === '+' ? 1 : im[1] === '-' ? -1 : Number(im[1])) : 0; return [Number(im ? t.slice(0, im.index) || 0 : t), b]; }, mul = ([a, b], [c, d]) => [a * c - b * d, a * d + b * c], z = [...e.show[0].matchAll(/\(([^)]*)\)/g)].map((m) => read(m[1])), a = read(e.answer); if (e.show[0].includes('/')) return mul(a, z[1]).join() === z[0].join(); if (z.length === 2) return mul(...z).join() === a.join(); const n = '⁰¹²³⁴⁵⁶'.indexOf(e.show[0].at(-1)); let p = [1, 0]; for (let i = 0; i < n; i++) p = mul(p, z[0]); return near(p[0], a[0]) && near(p[1], a[1]); },
+  remainder: (e) => { const P = e.show[0].split(' = ')[1], D = e.show[1].split(' = ')[1], [m, p] = e.kind === 'list' ? e.answer.split(' ').map(Number) : [0, Number(e.answer)]; let roots = 0; for (let x = -9; x <= 9; x++) if (evaluate(D, x) === 0) { roots++; if (!near(evaluate(P, x), m * x + p)) return false; } return roots === (e.kind === 'list' ? 2 : 1); },
+  determinant: (e) => determinantOf(e.show[0].m.map((r) => r.map((v) => Number(v.replace('−', '-'))))) === Number(e.answer),
+  product: (e) => { const [a, b] = e.show.map((l) => l.m.map((r) => r.map((v) => Number(v.replace('−', '-'))))), v = [3, -2], bv = b.map((r) => r[0] * v[0] + r[1] * v[1]), left = a.map((r) => r.reduce((s, x, i) => s + x * bv[i], 0)), c = e.answer.split(' ').map(Number); return left[0] === c[0] * v[0] + c[1] * v[1] && left[1] === c[2] * v[0] + c[3] * v[1] && c.length === 4; },
+  system: (e) => { const x = e.answer.split(' ').map(Number); return determinantOf(e.system.map((r) => r.slice(0, -1))) !== 0 && e.show.every((l) => { const [left, right] = l.replace(/−/g, '-').split(' = '); return Function('x', 'y', 'z', `return ${left.replace(/(\d)([xyz])/g, '$1*$2')}`)(...x) === Number(right); }); },
+  rank: (e) => { const m = e.matrix, minor = (k) => subsets(m.length, k).some((R) => subsets(m[0].length, k).some((C) => determinantOf(R.map((i) => C.map((j) => m[i][j]))) !== 0)); return [3, 2, 1].find(minor) === Number(e.answer); },
+  eigen: (e) => { const m = e.show[0].m.map((r) => r.map((v) => Number(v.replace('−', '-')))), v = e.answer.split(' ').map(Number); return v[0] !== v[1] && v.every((l) => determinantOf([[m[0][0] - l, m[0][1]], [m[1][0], m[1][1] - l]]) === 0); },
+};
+for (const subject of SUBJECTS) test(`raji: every ${subject.id} exercise has the right answer`, () => {
+  let seed = 7; const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  for (const [type] of subject.types) for (const level of [1, 2, 3]) for (let i = 0; i < 150; i++) {
+    const [e] = makeSet(subject.id, type, level, 1, rand), seen = `${type} ${level} ${JSON.stringify([e.show, e.answer])}`;
+    assert.equal(PROOF[type](e), true, seen); assert.equal(check(e, e.answer), true, seen);
+    assert.ok(e.ask.ar && e.ask.en && e.steps.length && !/NaN|undefined|Infinity|\[object/.test(JSON.stringify(e)), seen);
+  }
 });
-test('raji: asks for handwriting and reads the reply', () => {
-  assert.ok(looksLikeKey(`gsk_${'a1'.repeat(26)}`) && !looksLikeKey('gsk_') && !looksLikeKey('sk-abc') && !looksLikeKey(`gsk_${'a'.repeat(30)} x`));
-  assert.match(requestFor('data:x', 'ara+fra').messages[0].content[0].text, /in Arabic and French\./);
-  const reply = (content, finish_reason = 'stop') => ({ choices: [{ message: { content }, finish_reason }] });
-  assert.deepEqual(parseReply(reply('```\n سطر [?] \n\nثان [?]\n```', 'length')), { text: 'سطر [?]\nثان [?]', doubts: 2, cut: true });
-  assert.equal(parseReply(reply('[none]')).text, '');
-  assert.equal(parseReply({}).text, '');
+test('raji: sets of exercises do not repeat and cover the subject', () => {
+  assert.equal(new Set(makeSet('algebra', '', 2, 9).map((e) => e.type)).size, 9);
+  assert.equal(new Set(makeSet('machine', 'toBase', 1, 5).map((e) => e.show[0])).size, 5);
+  assert.equal(makeSet('algo', 'cost', 1, 5).length, 5); // only three exist, so some come back
 });
-test('raji: waits for a short limit and explains the other failures', async () => {
-  const answer = (status, after) => ({ ok: status === 200, status, headers: new Headers(after ? { 'retry-after': after } : {}), json: async () => 'read' });
-  const run = (...answers) => { const waits = []; return ask({}, 'k', { fetch: async () => { const a = answers.shift(); if (!a) throw new TypeError('network'); return a; }, wait: async (s) => { waits.push(s); } }).then((r) => [r, waits]); };
-  assert.deepEqual(await run(answer(429, '7'), answer(200)), ['read', [8]]);
-  await assert.rejects(run(answer(401)), /key/);
-  await assert.rejects(run(answer(429, '864')), /limit/);
-  await assert.rejects(run(...Array(4).fill(answer(429, '2'))), /limit/);
-  await assert.rejects(run(answer(400)), /failed/);
-  await assert.rejects(run(), /offline/);
+test('raji: exercise answers can be written in several ways', () => {
+  const as = (kind, answer, more) => (given) => check({ kind, answer, ...more }, given), n = as('number', '-3/4'), bits = as('bits', '00001010'), digits = as('digits', '2F'), list = as('list', '3 -2'), set = as('set', '-1 5'), z = as('complex', '3 − i');
+  assert.deepEqual(['-3/4', '−0,75', '-6/8', ' - 3 / 4 ', '-(3/4)', '3/4', 'abc', '', '1/0'].map(n), [true, true, true, true, true, false, null, null, null]);
+  assert.deepEqual(['0000 1010', '1010', '00001011', 'x'].map(bits), [true, false, false, null]);
+  assert.deepEqual(['2f', '0x2F', '02F', '(2F)₁₆', '2G'].map(digits), [true, true, true, true, null]);
+  assert.deepEqual(['3 -2', '(3; −2)', 'x = 3, y = -2', '-2 3', '3', '3 -2 1'].map(list), [true, true, true, false, false, false]);
+  assert.deepEqual(['5 -1', 'λ1 = -1, λ2 = 5'].map(set), [true, true]);
+  assert.deepEqual(['3-i', '3 − 1i', '-i+3', '3', '3-j'].map(z), [true, true, true, false, null]);
+  assert.equal(as('number', '12')('١٢'), true);
+});
+test('raji: boolean answers are compared by meaning and length', () => {
+  const e = { kind: 'boolean', names: ['A', 'B', 'C'], ones: [2, 3, 6, 7, 4], size: 4, answer: "B + AC'" }; // B + AC'
+  assert.equal(simplest(e.ones, 3).size, 3); e.size = 3;
+  assert.deepEqual(["B + AC'", 'F = !C.A + b', "(B + A)(B + C')", "A'B + AB + AC'", 'B', 'B + ', 'X'].map((s) => check(e, s)), [true, true, false, false, false, null, null]);
+  assert.deepEqual([tooLong(e, "A'B + AB + AC'"), tooLong(e, 'A + B + C + A')], [true, false]);
+  assert.equal(readBoolean('A B)', ['A', 'B']), null);
+});
+test('raji: dictation writes lines and explains why it stops', async () => {
+  assert.equal(punctuate(' الخلية  نقطتان أصغر وحدة'), 'الخلية: أصغر وحدة');
+  assert.equal(punctuate('la cellule deux points unité'), 'la cellule: unité'); assert.equal(punctuate('a colony lives'), 'a colony lives');
+  const make = () => { const ears = []; return [ears, class { constructor() { ears.push(this); this.starts = 0; } start() { this.starts++; this.onstart?.(); } stop() { this.onend(); } }]; };
+  const results = (...list) => ({ results: list.map((transcript) => Object.assign([{ transcript }], { isFinal: true })) });
+  let [ears, Ear] = make(), lines = [], ends = []; const on = { text: (l) => lines.push(l), end: (p) => ends.push(p) };
+  let stop = listen('ara+fra', on, Ear); assert.equal(ears[0].lang, 'ar-DZ');
+  ears[0].onresult(results('one')); ears[0].onresult(results('one', 'two')); ears[0].onend(); ears[0].onresult(results('three')); assert.deepEqual([lines, ears[0].starts, ends], [['one', 'two', 'three'], 2, []]);
+  stop(); await new Promise((done) => setTimeout(done, 750)); assert.deepEqual(ends, ['']);
+  for (const [error, problem] of [['not-allowed', 'denied'], ['network', 'network'], ['language-not-supported', 'language'], ['other', 'failed']]) { [ears, Ear] = make(); ends = []; stop = listen('fra', on, Ear); ears[0].onerror({ error }); ears[0].onend(); assert.deepEqual(ends, [problem]); }
+  [ears, Ear] = make(); ends = []; listen('eng', on, Ear); for (let i = 0; i < 3; i++) { ears[0].onerror({ error: 'no-speech' }); ears[0].onend(); } assert.deepEqual(ends, ['silent']);
+  assert.equal(listen('ara', on, null), null);
 });

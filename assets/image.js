@@ -155,19 +155,6 @@ export function clean(data, w, h, mode) {
   return out;
 }
 
-/** The part of a page that holds writing, as [x, y, width, height]. Falls back to the whole page. */
-export function inkBox(data, width, height) {
-  const step = Math.max(1, Math.round(Math.max(width, height) / 800)), w = Math.floor(width / step), h = Math.floor(height / step), gray = new Uint8Array(w * h), size = 16, cols = Math.ceil(w / size), cells = new Uint16Array(cols * Math.ceil(h / size));
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) gray[y * w + x] = luma(data, (y * step * width + x * step) * 4);
-  // Ink is darker than the paper above and below it. A straight border or a shadow is not, and leaves only a few dots in its cell.
-  for (let y = 6; y < h - 6; y++) for (let x = 0; x < w; x++) if (gray[y * w + x] < 0.85 * Math.min(gray[(y - 6) * w + x], gray[(y + 6) * w + x])) cells[Math.floor(y / size) * cols + Math.floor(x / size)]++;
-  let [x0, y0, x1, y1] = [Infinity, Infinity, -1, -1];
-  cells.forEach((n, i) => { if (n >= 8) { const c = i % cols, r = (i - c) / cols; x0 = Math.min(x0, c); x1 = Math.max(x1, c); y0 = Math.min(y0, r); y1 = Math.max(y1, r); } });
-  if (x1 < 0) return [0, 0, width, height];
-  const left = Math.max(0, x0 - 2) * size * step, top = Math.max(0, y0 - 2) * size * step; // two cells of margin
-  return [left, top, Math.min(width, (x1 + 3) * size * step) - left, Math.min(height, (y1 + 3) * size * step) - top];
-}
-
 /** How many degrees the lines of text lean, from -15 to 15. Straight lines give the sharpest change between text rows and gaps. */
 export function tiltOf(data, width, height) {
   const step = Math.max(1, Math.round(Math.max(width, height) / 800)), dark = [];
