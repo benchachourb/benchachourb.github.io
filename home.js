@@ -1,15 +1,15 @@
 import { $, el, icon, start } from './assets/base.js';
 import { PROJECTS } from './projects.js';
 
-const TESTS = 98; // 35 in Mizan, 42 for the browser apps and 21 for the Python tools
+const TESTS = 104; // 35 in Mizan, 42 for the browser apps, 21 for the Python tools and 6 in Miraa
 const STACK = [['languages', ['Python', 'JavaScript', 'TypeScript', 'SQL']], ['front', ['React', 'Vite', 'HTML & CSS', 'Canvas', 'PWA']], ['back', ['FastAPI', 'Flask', 'PostgreSQL', 'SQLite', 'SQLAlchemy']], ['tools', ['Docker', 'GitHub Actions', 'Playwright', 'pytest', 'Render']]];
 const TEXTS = {
   ar: { title: 'benchachourb', heading: 'تطبيقات تحل مشاكل حقيقية', intro: 'منصات وأدوات بـ Python وJavaScript، بالعربية والإنجليزية. أغلبها يمكنك تجربته الآن في متصفحك.', cta: 'شاهد المشاريع',
-    facts: ['مشروعًا', 'تعمل في المتصفح', 'اختبارًا آليًا'], projects: 'المشاريع', all: 'الكل', web: 'تطبيقات ويب', python: 'أدوات Python', open: 'جرّبه', code: 'الكود', details: 'التفاصيل',
+    facts: ['مشروعًا', 'تعمل في المتصفح', 'اختبارًا آليًا'], projects: 'المشاريع', all: 'الكل', web: 'تطبيقات ويب', tool: 'أدوات المطورين', open: 'جرّبه', code: 'الكود', details: 'التفاصيل',
     about: 'عن المشاريع', aboutText: 'كل مشروع يحل مشكلة واحدة واضحة، والكود كله متاح.', ways: ['لكل مشروع اختبارات آلية.', 'أغلب التطبيقات بلا خادم، فبياناتك تبقى في جهازك.', 'الموقع والتطبيقات بالعربية والإنجليزية.', 'صفحة كل مشروع تذكر حدوده إن وُجدت.'],
     languages: 'اللغات', front: 'الواجهات', back: 'الخادم وقواعد البيانات', tools: 'النشر والاختبار', contact: 'الكود', contactText: 'كل المشاريع منشورة على GitHub.' },
   en: { title: 'benchachourb', heading: 'Apps that solve real problems', intro: 'Platforms and tools in Python and JavaScript, in Arabic and English. You can try most of them in your browser now.', cta: 'See the projects',
-    facts: ['projects', 'run in the browser', 'automated tests'], projects: 'Projects', all: 'All', web: 'Web apps', python: 'Python tools', open: 'Try it', code: 'Code', details: 'Details',
+    facts: ['projects', 'run in the browser', 'automated tests'], projects: 'Projects', all: 'All', web: 'Web apps', tool: 'Tools', open: 'Try it', code: 'Code', details: 'Details',
     about: 'About the projects', aboutText: 'Each project solves one clear problem, and all the code is available.', ways: ['Every project has automated tests.', 'Most apps have no server, so your data stays on your device.', 'The site and the apps are in Arabic and English.', 'Each project page states its limits where it has any.'],
     languages: 'Languages', front: 'Interfaces', back: 'Server and databases', tools: 'Delivery and testing', contact: 'The code', contactText: 'Every project is published on GitHub.' },
 };
@@ -25,7 +25,7 @@ start(TEXTS, (t, lang) => {
   $('#ways').replaceChildren(...t.ways.map((w) => el('li', {}, icon('check'), el('span', { textContent: w }))));
   $('#stack').replaceChildren(...STACK.map(([k, names]) => el('div', {}, el('h3', { textContent: t[k] }), el('div', { className: 'tags', dir: 'ltr' }, names.map((n) => el('span', { textContent: n }))))));
   const draw = () => {
-    $('#filters').replaceChildren(...['all', 'web', 'python'].map((k) => el('button', { type: 'button', textContent: t[k], 'aria-pressed': String(k === kind), onclick: () => { kind = k; draw(); } })));
+    $('#filters').replaceChildren(...['all', 'web', 'tool'].map((k) => el('button', { type: 'button', textContent: t[k], 'aria-pressed': String(k === kind), onclick: () => { kind = k; draw(); } })));
     $('#gallery').replaceChildren(...PROJECTS.filter((p) => kind === 'all' || p.kind === kind).map((p) => el('article', { className: 'card project' }, el('a', { href: page(p), tabIndex: -1, 'aria-hidden': 'true' }, el('img', { src: p.shot(lang), alt: '', width: 960, height: 600, loading: 'lazy' })),
       el('div', { className: 'body' }, el('h3', {}, el('a', { href: page(p), textContent: p[lang].name })), el('p', { className: 'muted', textContent: p[lang].short }), el('p', { className: 'tech', dir: 'ltr', textContent: p.tech.replaceAll(' · ', ', ') }), links(p)))));
   };
