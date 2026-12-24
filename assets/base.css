@@ -10,8 +10,8 @@ body{font:16px/1.7 Plex,system-ui,sans-serif;background:var(--page);color:var(--
 h1,h2,h3{line-height:1.35}
 a{color:var(--brand)}
 button,input,select,textarea{font:inherit;color:inherit}
-button,.button,input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 14px;min-height:44px}
-input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{width:100%;padding-inline:10px}
+button,.button,input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=radio]),select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 14px;min-height:44px}
+input:not([type=checkbox]):not([type=range]):not([type=color]):not([type=radio]),select,textarea{width:100%;padding-inline:10px}
 button,.button{cursor:pointer;font-weight:700;text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button,.button,.card,a{transition:border-color .2s,background-color .2s,color .2s}
 .icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

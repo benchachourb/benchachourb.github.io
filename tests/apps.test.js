@@ -4,10 +4,11 @@ import { describe, duplicates, parseCsv, summarize, toCsv, toDate, toNumber } fr
 import { add, clean, isLate, move, rename } from '../apps/lawha/board.js';
 import { ahead, chain, checkTicket, cleanTicket, compare, newLog, replay, seal, ticketFor } from '../apps/dala/queue.js';
 import { pack, unpack } from '../assets/pack.js';
-import { clean as cleanImage, findCorners, homography, sheetSize, straighten, tiltOf } from '../assets/image.js';
+import { clean as cleanImage, findCorners, homography, inkBox, sheetSize, straighten, tiltOf } from '../assets/image.js';
 import { fitSize, makePdf } from '../apps/milaffi/pdf.js';
 import { isRight, makeQuiz, plain } from '../apps/raji/quiz.js';
 import { addDays, cleanDeck, forecast, joinLines, makeCards, newCard, review, streak } from '../apps/raji/study.js';
+import { ask, looksLikeKey, parseReply, requestFor } from '../apps/raji/hand.js';
 import { maze, search } from '../apps/masar/search.js';
 import { cleanCv, exampleCv, split } from '../apps/sira/cv.js';
 
@@ -208,4 +209,31 @@ test('raji: measures how much the lines lean', () => {
   const page = (degrees) => { const w = 600, h = 500, d = new Uint8ClampedArray(w * h * 4).fill(235), k = Math.tan((degrees * Math.PI) / 180); for (let y = 0; y < h; y++) for (let x = 60; x < 540; x++) if ((((y - k * (x - 300)) % 30) + 30) % 30 < 5 && x % 11 < 7) d.set([30, 30, 30], (y * w + x) * 4); return tiltOf(d, w, h); };
   for (const a of [-10, -3, 0, 6, 12]) assert.ok(Math.abs(page(a) - a) < 0.6, `${a}: ${page(a)}`);
   assert.equal(tiltOf(new Uint8ClampedArray(400 * 400 * 4).fill(255), 400, 400), 0);
+});
+
+test('raji: finds the writing on a mostly empty page', () => {
+  const w = 800, h = 1000, page = new Uint8ClampedArray(w * h * 4).fill(255), dot = (x, y) => page.fill(0, (y * w + x) * 4, (y * w + x) * 4 + 3);
+  assert.deepEqual(inkBox(page, w, h), [0, 0, w, h]);
+  for (let y = 0; y < h; y++) for (let x = 20; x < 24; x++) dot(x, y); // the notebook's red margin
+  for (let line = 0; line < 5; line++) for (let y = 0; y < 5; y++) for (let x = 200; x < 600; x++) if (x % 40 < 30) dot(x, 300 + line * 40 + y);
+  const [x, y, bw, bh] = inkBox(page, w, h);
+  assert.ok(x > 100 && x <= 200 && y > 200 && y <= 300 && x + bw >= 600 && y + bh >= 465 && bh < 300, String([x, y, bw, bh]));
+});
+test('raji: asks for handwriting and reads the reply', () => {
+  assert.ok(looksLikeKey(`gsk_${'a1'.repeat(26)}`) && !looksLikeKey('gsk_') && !looksLikeKey('sk-abc') && !looksLikeKey(`gsk_${'a'.repeat(30)} x`));
+  assert.match(requestFor('data:x', 'ara+fra').messages[0].content[0].text, /in Arabic and French\./);
+  const reply = (content, finish_reason = 'stop') => ({ choices: [{ message: { content }, finish_reason }] });
+  assert.deepEqual(parseReply(reply('```\n سطر [?] \n\nثان [?]\n```', 'length')), { text: 'سطر [?]\nثان [?]', doubts: 2, cut: true });
+  assert.equal(parseReply(reply('[none]')).text, '');
+  assert.equal(parseReply({}).text, '');
+});
+test('raji: waits for a short limit and explains the other failures', async () => {
+  const answer = (status, after) => ({ ok: status === 200, status, headers: new Headers(after ? { 'retry-after': after } : {}), json: async () => 'read' });
+  const run = (...answers) => { const waits = []; return ask({}, 'k', { fetch: async () => { const a = answers.shift(); if (!a) throw new TypeError('network'); return a; }, wait: async (s) => { waits.push(s); } }).then((r) => [r, waits]); };
+  assert.deepEqual(await run(answer(429, '7'), answer(200)), ['read', [8]]);
+  await assert.rejects(run(answer(401)), /key/);
+  await assert.rejects(run(answer(429, '864')), /limit/);
+  await assert.rejects(run(...Array(4).fill(answer(429, '2'))), /limit/);
+  await assert.rejects(run(answer(400)), /failed/);
+  await assert.rejects(run(), /offline/);
 });

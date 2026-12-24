@@ -4,14 +4,15 @@ import { joinLines } from './study.js';
 
 const WHOLE = [[0, 0], [1, 0], [1, 1], [0, 1]], FOLDER = new URL('ocr/', import.meta.url).href;
 
-async function flatten(file) {
+/** The page of a photo, straightened. mode is the one of clean() in image.js. */
+export async function flatten(file, mode = 'scan') {
   const bitmap = await createImageBitmap(file), k = Math.min(1, 2600 / Math.max(bitmap.width, bitmap.height)), canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * k); canvas.height = Math.round(bitmap.height * k);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
   const { data, width, height } = ctx.getImageData(0, 0, canvas.width, canvas.height), corners = findCorners(data, width, height) ?? WHOLE, [w, h] = sheetSize(corners, width, height, 2400);
   canvas.width = w; canvas.height = h;
-  ctx.putImageData(new ImageData(clean(straighten(data, width, height, corners, w, h), w, h, 'scan'), w, h), 0, 0);
+  ctx.putImageData(new ImageData(clean(straighten(data, width, height, corners, w, h), w, h, mode), w, h), 0, 0);
   return canvas;
 }
 

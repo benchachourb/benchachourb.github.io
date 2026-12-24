@@ -8,8 +8,10 @@ const TEXTS = {
     decks: 'دروسي', newDeck: 'درس جديد', name: 'اسم الدرس', lesson: 'نص الدرس', lessonHint: 'ألصق الدرس هنا. أفضل النتائج مع أسطر مثل «المصطلح: معناه» أو سؤال وتحته جوابه.', make: 'اصنع البطاقات', sample: 'درس تجريبي', noCards: 'لم أجد جملًا صالحة. جرّب نصًا أطول، أو اكتب «المصطلح: معناه» في كل سطر.',
     check: 'راجع البطاقات قبل حفظها', checkHelp: 'صُنعت بقواعد لغوية بسيطة وليس بذكاء اصطناعي، فصحّح أو احذف ما لا يناسبك.', front: 'السؤال', back: 'الجواب', remove: 'حذف', addCard: 'بطاقة جديدة', save: 'حفظ', cancel: 'إلغاء', open: 'فتح', studyNow: 'راجع الآن', done: 'لا شيء اليوم',
     exam: 'تاريخ الامتحان (اختياري)', examHelp: 'لن تتأخر أي بطاقة إلى ما بعد اليوم الذي يسبق الامتحان.', left: 'بقي للامتحان', week: 'الأيام السبعة القادمة', edit: 'تعديل البطاقات', share: 'مشاركة الدرس', shareHelp: 'الرابط يحمل البطاقات دون نتائجك.', copied: 'نُسخ الرابط', tooLong: 'الدرس طويل على رابط واحد. استعمل «حفظ ملف».', file: 'حفظ ملف', import: 'فتح ملف', deleteDeck: 'حذف الدرس', sure: 'هل تريد حذف هذا الدرس ونتائجه؟', bad: 'هذا الملف أو الرابط غير صالح.', full: 'تعذر الحفظ في هذا المتصفح. احفظ ملفًا الآن.',
-    photos: 'من صور الدرس', photosHelp: 'صوّر صفحة مطبوعة واضحة. تُقرأ الصور داخل هاتفك ولا تُرفع. أول مرة يُحمَّل القارئ (5 إلى 8 ميغابايت). خط اليد لا يُقرأ جيدًا.', camera: 'تصوير', choose: 'اختيار صور', langs: 'لغة الدرس', ara: 'العربية', fra: 'الفرنسية', eng: 'الإنجليزية', 'ara+fra': 'العربية والفرنسية',
-    loading: 'تحضير القارئ…', reading: (n, of, share) => `قراءة الصفحة ${n} من ${of}: ${share}%`, readDone: 'انتهت القراءة. صحّح النص إن لزم، ثم اصنع البطاقات.', unsure: 'لم أقرأ بعض الصور جيدًا. تأكد من اختيار لغة الدرس، وصوّر من الأعلى وعن قرب. خط اليد لا يُقرأ.', nothing: 'لم أجد نصًا في الصور. صوّر الصفحة من الأعلى وبإضاءة جيدة.', unreadable: 'تعذر فتح:', readFailed: 'تعذر تشغيل القارئ. تحقق من الإنترنت وحاول مرة أخرى.', photoLesson: 'درس من الصور',
+    photos: 'من صور الدرس', photosHelp: 'صوّر صفحة مطبوعة واضحة. تُقرأ الصور داخل هاتفك ولا تُرفع. أول مرة يُحمَّل القارئ (5 إلى 8 ميغابايت).', kind: 'نوع الدرس', print: 'مطبوع', hand: 'مكتوب بخط اليد',
+    handHelp: 'خط اليد يقرؤه ذكاء اصطناعي من Groq، فتُرسل الصور إلى خوادمه ويلزم الإنترنت. لا تصوّر معلومات خاصة. القراءة تخطئ أحيانًا وقد تكتب كلمة لم تكتبها، فقارن النص بدفترك.', keyLabel: 'مفتاح Groq', keyHelp: 'لكل شخص مفتاحه المجاني. أنشئه في موقع Groq ثم ألصقه هنا. يُحفظ في هذا المتصفح فقط، ولا يُرسل إلا إلى Groq. لا تضعه في جهاز مشترك.', keyGet: 'إنشاء مفتاح مجاني', keySave: 'حفظ المفتاح', keyRemove: 'حذف المفتاح', keySaved: 'مفتاح Groq محفوظ في هذا المتصفح.', keyShape: 'المفتاح يبدأ بـ gsk_ ويتبعه حروف وأرقام. انسخه كاملًا.',
+    handPage: (n, of) => `Groq يقرأ الصفحة ${n} من ${of}…`, paused: (s) => `بلغت حد الدقيقة في Groq. أكمل بعد ${s} ثانية…`, handDone: 'انتهت القراءة. قارن النص بدفترك قبل صنع البطاقات.', doubts: (n) => `كلمات لم تُقرأ: ${n}، ومكانها [?].`, cut: 'الصفحة طويلة وانقطع آخرها. صوّرها على جزأين.', stopped: (n) => `لم تُقرأ ${n === 1 ? 'صفحة واحدة' : `آخر الصفحات (${n})`}.`, errors: { key: 'رفض Groq المفتاح. احذفه وأدخل مفتاحًا صحيحًا.', limit: 'انتهى الحد المجاني في Groq. حاول لاحقًا.', offline: 'تعذر الوصول إلى Groq. تحقق من الإنترنت.', failed: 'تعذرت القراءة عند Groq. حاول لاحقًا.' }, camera: 'تصوير', choose: 'اختيار صور', langs: 'لغة الدرس', ara: 'العربية', fra: 'الفرنسية', eng: 'الإنجليزية', 'ara+fra': 'العربية والفرنسية',
+    loading: 'تحضير القارئ…', reading: (n, of, share) => `قراءة الصفحة ${n} من ${of}: ${share}%`, readDone: 'انتهت القراءة. صحّح النص إن لزم، ثم اصنع البطاقات.', unsure: 'لم أقرأ بعض الصور جيدًا. تأكد من اختيار لغة الدرس، وصوّر من الأعلى وعن قرب. إن كان الدرس بخط اليد، فاختر «مكتوب بخط اليد».', nothing: 'لم أجد نصًا في الصور. صوّر الصفحة من الأعلى وبإضاءة جيدة.', unreadable: 'تعذر فتح:', readFailed: 'تعذر تشغيل القارئ. تحقق من الإنترنت وحاول مرة أخرى.', photoLesson: 'درس من الصور',
     quiz: 'كويز', quizFew: 'أضف بطاقات أكثر لتصنع كويزًا.', isTrue: 'هل هذا الجواب صحيح؟', yes: 'صحيح', no: 'خطأ', yourAnswer: 'اكتب الجواب', checkAnswer: 'تحقق', next: 'التالي', result: 'النتيجة', right: 'إجابة صحيحة', wrong: 'إجابة خاطئة', answerIs: 'الجواب:', score: 'نتيجتك', mistakes: 'راجع هذه، وستعود إليك اليوم', perfect: 'ممتاز، كل الأجوبة صحيحة!', again2: 'كويز جديد', toLesson: 'العودة إلى الدرس',
     show: 'أظهر الجواب', grades: ['نسيت', 'صعب', 'جيد', 'سهل'], again: 'بعد قليل', keys: 'لوحة المفاتيح: مسافة لإظهار الجواب، ثم 1 إلى 4', finished: 'أحسنت، انتهت مراجعة اليوم', reviewed: 'بطاقات راجعتها', remembered: 'تذكرتها من أول مرة', home: 'الرئيسية', local: 'دروسك محفوظة في هذا المتصفح فقط. احفظ ملفًا إن أردت نقلها إلى جهاز آخر.',
     cards: (n) => (n === 1 ? 'بطاقة واحدة' : n === 2 ? 'بطاقتان' : n <= 10 ? `${n} بطاقات` : `${n} بطاقة`),
@@ -19,8 +21,10 @@ const TEXTS = {
     decks: 'My lessons', newDeck: 'New lesson', name: 'Lesson name', lesson: 'Lesson text', lessonHint: 'Paste the lesson here. Lines like “term: meaning”, or a question with its answer below, work best.', make: 'Make the cards', sample: 'Sample lesson', noCards: 'No usable sentences found. Try a longer text, or write “term: meaning” on each line.',
     check: 'Check the cards before saving', checkHelp: 'They are made with simple language rules, not AI, so correct or remove what does not suit you.', front: 'Question', back: 'Answer', remove: 'Remove', addCard: 'New card', save: 'Save', cancel: 'Cancel', open: 'Open', studyNow: 'Review now', done: 'Nothing today',
     exam: 'Exam date (optional)', examHelp: 'No card will wait past the day before the exam.', left: 'Until the exam', week: 'The next seven days', edit: 'Edit the cards', share: 'Share the lesson', shareHelp: 'The link carries the cards, not your results.', copied: 'Link copied', tooLong: 'The lesson is too long for one link. Use “Save file”.', file: 'Save file', import: 'Open file', deleteDeck: 'Delete the lesson', sure: 'Delete this lesson and its results?', bad: 'This file or link is not valid.', full: 'This browser could not save. Save a file now.',
-    photos: 'From photos of the lesson', photosHelp: 'Take a clear photo of a printed page. Photos are read on your phone and never uploaded. The reader (5 to 8 MB) loads the first time. Handwriting is not read well.', camera: 'Take a photo', choose: 'Choose photos', langs: 'Lesson language', ara: 'Arabic', fra: 'French', eng: 'English', 'ara+fra': 'Arabic and French',
-    loading: 'Preparing the reader…', reading: (n, of, share) => `Reading page ${n} of ${of}: ${share}%`, readDone: 'Finished reading. Correct the text if needed, then make the cards.', unsure: 'Some photos were not read well. Check the lesson language, and take the photo from above and close up. Handwriting is not read.', nothing: 'No text found. Take the photo from above, in good light.', unreadable: 'Could not open:', readFailed: 'The reader could not start. Check your connection and try again.', photoLesson: 'Lesson from photos',
+    photos: 'From photos of the lesson', photosHelp: 'Take a clear photo of a printed page. Photos are read on your phone and never uploaded. The reader (5 to 8 MB) loads the first time.', kind: 'Kind of lesson', print: 'Printed', hand: 'Handwritten',
+    handHelp: 'Handwriting is read by an AI at Groq, so the photos are sent to its servers and you need the internet. Do not photograph private information. It makes mistakes and may write a word you did not, so compare the text with your notebook.', keyLabel: 'Groq key', keyHelp: 'Each person uses their own free key. Create it on the Groq website, then paste it here. It is saved in this browser only and sent only to Groq. Do not enter it on a shared device.', keyGet: 'Create a free key', keySave: 'Save the key', keyRemove: 'Remove the key', keySaved: 'Your Groq key is saved in this browser.', keyShape: 'A key starts with gsk_ followed by letters and digits. Copy all of it.',
+    handPage: (n, of) => `Groq is reading page ${n} of ${of}…`, paused: (s) => `Groq’s limit per minute is reached. Continuing in ${s} seconds…`, handDone: 'Finished reading. Compare the text with your notebook before making the cards.', doubts: (n) => `Words not read: ${n}, marked [?].`, cut: 'The page is long and its end is missing. Photograph it in two parts.', stopped: (n) => `Pages not read: ${n}.`, errors: { key: 'Groq refused the key. Remove it and enter a valid one.', limit: 'Groq’s free limit is reached. Try again later.', offline: 'Groq could not be reached. Check your connection.', failed: 'Groq could not read the photo. Try again later.' }, camera: 'Take a photo', choose: 'Choose photos', langs: 'Lesson language', ara: 'Arabic', fra: 'French', eng: 'English', 'ara+fra': 'Arabic and French',
+    loading: 'Preparing the reader…', reading: (n, of, share) => `Reading page ${n} of ${of}: ${share}%`, readDone: 'Finished reading. Correct the text if needed, then make the cards.', unsure: 'Some photos were not read well. Check the lesson language, and take the photo from above and close up. If the lesson is handwritten, choose “Handwritten”.', nothing: 'No text found. Take the photo from above, in good light.', unreadable: 'Could not open:', readFailed: 'The reader could not start. Check your connection and try again.', photoLesson: 'Lesson from photos',
     quiz: 'Quiz', quizFew: 'Add more cards to make a quiz.', isTrue: 'Is this answer correct?', yes: 'True', no: 'False', yourAnswer: 'Type the answer', checkAnswer: 'Check', next: 'Next', result: 'Result', right: 'Correct', wrong: 'Not correct', answerIs: 'Answer:', score: 'Your score', mistakes: 'Review these. They come back today', perfect: 'Excellent, every answer is correct!', again2: 'New quiz', toLesson: 'Back to the lesson',
     show: 'Show the answer', grades: ['Forgot', 'Hard', 'Good', 'Easy'], again: 'Soon', keys: 'Keyboard: space shows the answer, then 1 to 4', finished: 'Well done, today’s review is finished', reviewed: 'Cards reviewed', remembered: 'Remembered first time', home: 'Home', local: 'Your lessons are saved in this browser only. Save a file to move them to another device.',
     cards: (n) => (n === 1 ? '1 card' : `${n} cards`),
@@ -28,7 +32,7 @@ const TEXTS = {
     sampleName: 'Biology (sample)', sampleText: 'Photosynthesis: how plants make food using sunlight\nThe cell is the smallest living unit of an organism.\nWater boils at 100 degrees Celsius at sea level.\nWhich gas do plants release?\nOxygen' },
 };
 let t, lang, decks = {}, log = {}, view = { page: 'home' }, note = '', unsaved = false, reading = '';
-const draft = { name: '', text: '', langs: '' };
+const draft = { name: '', text: '', langs: '', hand: false };
 
 const today = () => dayOf(new Date());
 const newId = () => [...crypto.getRandomValues(new Uint32Array(2))].map((n) => n.toString(36)).join('');
@@ -79,23 +83,46 @@ const saver = new Promise((done) => {
   setTimeout(done, 5000);
 });
 function photoBox() {
-  const choice = draft.langs || (lang === 'ar' ? 'ara' : 'eng');
+  const choice = draft.langs || (lang === 'ar' ? 'ara' : 'eng'), key = store.get('raji-groq', ''), ready = !draft.hand || key;
   const picker = (label, name, extra) => el('label', { className: 'button' }, icon(name), label, el('input', { type: 'file', accept: 'image/*', className: 'hidden-input', disabled: busy, ...extra, onchange: (e) => { const files = [...e.target.files]; e.target.value = ''; if (files.length) void read(files, choice); } }));
+  const kind = (hand) => el('label', { className: 'button choice' }, el('input', { type: 'radio', name: 'kind', checked: draft.hand === hand, disabled: busy, onchange: () => { draft.hand = hand; reading = ''; render(); document.querySelector('input[name=kind]:checked').focus(); } }), hand ? t.hand : t.print);
   return el('fieldset', { className: 'photos stack' }, el('legend', { textContent: t.photos }),
-    el('div', { className: 'row' }, picker(t.camera, 'camera', { capture: 'environment' }), picker(t.choose, 'image', { multiple: true }), el('select', { 'aria-label': t.langs, onchange: (e) => { draft.langs = e.target.value; render(); } }, ['ara', 'fra', 'eng', 'ara+fra'].map((v) => el('option', { value: v, textContent: t[v], selected: v === choice })))),
-    el('p', { className: 'small', id: 'reading', role: 'status', textContent: reading }), el('p', { className: 'muted small', textContent: t.photosHelp }));
+    el('div', { className: 'row', role: 'radiogroup', 'aria-label': t.kind }, kind(false), kind(true)),
+    draft.hand && el('p', { className: 'small', textContent: t.handHelp }),
+    draft.hand && keyBox(key),
+    ready && el('div', { className: 'row' }, picker(t.camera, 'camera', { capture: 'environment' }), picker(t.choose, 'image', { multiple: true }), el('select', { 'aria-label': t.langs, onchange: (e) => { draft.langs = e.target.value; render(); } }, ['ara', 'fra', 'eng', 'ara+fra'].map((v) => el('option', { value: v, textContent: t[v], selected: v === choice })))),
+    el('p', { className: 'small', id: 'reading', role: 'status', textContent: reading }), !draft.hand && el('p', { className: 'muted small', textContent: t.photosHelp }));
+}
+function keyBox(key) {
+  if (key) return el('div', { className: 'row between' }, el('span', { className: 'muted small', textContent: t.keySaved }), button(t.keyRemove, () => { store.set('raji-groq', ''); render(); }));
+  const input = el('input', { type: 'password', id: 'groq-key', autocomplete: 'off', spellcheck: false, dir: 'ltr', placeholder: 'gsk_…' }), problem = el('p', { className: 'bad small', role: 'alert' });
+  const keep = async () => { const { looksLikeKey } = await import('./hand.js'), value = input.value.trim(); if (!looksLikeKey(value)) problem.textContent = t.keyShape; else if (!store.set('raji-groq', value)) problem.textContent = t.full; else { reading = ''; render(); } };
+  input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); void keep(); } }; // this box sits inside the lesson form
+  return el('div', { className: 'stack' }, field(t.keyLabel, input), problem, el('div', { className: 'row' }, button(t.keySave, keep), el('a', { className: 'button', href: 'https://console.groq.com/keys', target: '_blank', rel: 'noopener noreferrer', textContent: t.keyGet })), el('p', { className: 'muted small', textContent: t.keyHelp }));
 }
 async function read(files, languages) {
   if (busy) return;
   const say = (text) => { reading = text; const box = $('#reading'); if (box) box.textContent = text; }; // the page is not drawn again while someone types
   const refresh = () => { if (view.page === 'home') render(); };
-  busy = true; reading = t.loading; refresh();
+  const put = (found) => { if (found.length) { draft.text = [draft.text.trim(), ...found].filter(Boolean).join('\n').slice(0, 60000); draft.name ||= t.photoLesson; } };
+  const unopened = (pages) => { const failed = pages.map((p) => p.failed).filter(Boolean); return failed.length > 0 && `${t.unreadable} ${failed.join('، ')}`; };
+  busy = true; reading = draft.hand ? t.handPage(1, files.length) : t.loading; refresh();
+  if (draft.hand) {
+    try {
+      const { readHandwriting } = await import('./hand.js'), pages = await readHandwriting(files, languages, store.get('raji-groq', ''), (page) => say(t.handPage(page + 1, files.length)), (seconds) => say(t.paused(seconds)));
+      const found = pages.map((p) => p.text).filter(Boolean), error = pages.at(-1)?.error, doubts = pages.reduce((n, p) => n + (p.doubts ?? 0), 0);
+      put(found);
+      reading = [error && t.errors[error], found.length ? t.handDone : !error && t.nothing, error && found.length > 0 && t.stopped(files.length - pages.length + 1), doubts > 0 && t.doubts(doubts), pages.some((p) => p.cut) && t.cut, unopened(pages)].filter(Boolean).join(' ');
+    } catch { reading = t.errors.offline; }
+    busy = false; refresh();
+    return;
+  }
   await saver;
   try {
     const { readPhotos } = await import('./read.js'), pages = await readPhotos(files, languages, (page, share) => say(t.reading(Math.min(page + 1, files.length), files.length, Math.round(share * 100))));
-    const found = pages.filter((p) => p.confidence >= 55).map((p) => p.text).filter(Boolean), failed = pages.map((p) => p.failed).filter(Boolean);
-    if (found.length) { draft.text = [draft.text.trim(), ...found].filter(Boolean).join('\n').slice(0, 60000); draft.name ||= t.photoLesson; }
-    reading = [found.length ? t.readDone : t.nothing, pages.some((p) => p.confidence < 75) && t.unsure, failed.length > 0 && `${t.unreadable} ${failed.join('، ')}`].filter(Boolean).join(' ');
+    const found = pages.filter((p) => p.confidence >= 55).map((p) => p.text).filter(Boolean);
+    put(found);
+    reading = [found.length ? t.readDone : t.nothing, pages.some((p) => p.confidence < 75) && t.unsure, unopened(pages)].filter(Boolean).join(' ');
   } catch { reading = t.readFailed; }
   busy = false; refresh();
 }
