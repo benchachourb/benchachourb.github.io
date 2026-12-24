@@ -1,6 +1,7 @@
 // Structure machine 1 and 2: number systems, codes, Boolean algebra, combinational and sequential circuits.
 import { bitsOf, down, inside, int, pick, show, shuffle, simplest, termText, up } from './maths.js';
 import { BASE, T, base, code, column, group, pad, range, table } from './kit.js';
+import { formulaStudy } from './problems.js';
 import { decoder, ual } from './ual.js';
 
 function toBase(r, level) {
@@ -184,7 +185,7 @@ export const machine = [
   { name: 'Structure machine 1', chapters: [
     { name: T('أنظمة التعداد', 'Number systems'), fr: 'Les systèmes de numération', types: [t('toBase', 'من العشري إلى أساس آخر', 'From decimal to another base', toBase), t('fromBase', 'إلى العشري', 'To decimal', fromBase), t('binHex', 'ثنائي، ثماني، سداسي عشر', 'Binary, octal, hexadecimal', binHex), t('pointed', 'أعداد بالفاصلة', 'Numbers with a point', pointed), t('binaryMaths', 'العمليات الأربع في الأساس 2', 'The four operations in base 2', binaryMaths)] },
     { name: T('تمثيل المعلومة', 'Representing information'), fr: 'La représentation de l’information', types: [t('codes', 'شفرات BCD وGray وزيادة 3', 'BCD, Gray and excess-3 codes', codes), t('ascii', 'شفرة ASCII', 'ASCII code', ascii), t('negative', 'تمثيل عدد سالب: SVA وCp1 وCp2', 'Writing a negative number', negative), t('decode', 'قراءة SVA وCp1 وCp2', 'Reading a signed number', decode), t('signedMaths', 'الجمع في Cp2 والتجاوز', 'Adding in two’s complement', signedMaths), t('fixedPoint', 'الفاصلة الثابتة', 'Fixed point', fixedPoint), t('ieee', 'الفاصلة العائمة IEEE 754', 'IEEE 754 floating point', ieee), t('ieeeRead', 'قراءة عدد IEEE 754', 'Reading an IEEE 754 number', ieeeRead)] },
-    { name: T('جبر بول', 'Boolean algebra'), fr: 'L’algèbre de Boole binaire', types: [t('gates', 'جدول الحقيقة: XOR وNAND وNOR', 'Truth tables: XOR, NAND, NOR', gates), t('canonical', 'الشكلان القانونيان', 'Canonical forms', canonical), t('nandOnly', 'دوال بـ NAND أو NOR فقط', 'NAND only or NOR only', nandOnly), t('boole', 'التبسيط بجدول كارنو', 'Karnaugh maps', boole)] }] },
+    { name: T('جبر بول', 'Boolean algebra'), fr: 'L’algèbre de Boole binaire', types: [t('gates', 'جدول الحقيقة: XOR وNAND وNOR', 'Truth tables: XOR, NAND, NOR', gates), t('canonical', 'الشكلان القانونيان', 'Canonical forms', canonical), t('nandOnly', 'دوال بـ NAND أو NOR فقط', 'NAND only or NOR only', nandOnly), t('boole', 'التبسيط بجدول كارنو', 'Karnaugh maps', boole)], problems: [t('formulaStudy', 'دراسة دالة منطقية', 'A Boolean function', formulaStudy)] }] },
   { name: 'Structure machine 2', chapters: [
     { name: T('المنطق التوافقي', 'Combinational logic'), fr: 'La logique combinatoire', types: [t('adder', 'الجامع والطارح', 'Adders and subtractors', adder), t('mux', 'المنتقي (multiplexeur)', 'Multiplexers', mux), t('decoder', 'المفكّك (décodeur)', 'Decoders', decoder), t('encoder', 'المشفّر ذو الأولوية', 'Priority encoders', encoder)],
       problems: [t('ual', 'وحدة الحساب والمنطق (UAL) بمفكّك', 'An ALU driven by a decoder', ual)] },

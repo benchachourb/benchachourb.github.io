@@ -1,6 +1,7 @@
 // Analyse 1 and 2: real and complex numbers, sequences, functions, integrals, differential equations, several variables.
 import { at, complex, derive, factorial, frac, gcd, inside, int, linear, nonzero, pick, poly, show, shuffle, up } from './maths.js';
 import { T, range } from './kit.js';
+import { functionStudy, joinStudy, sequenceStudy } from './problems.js';
 
 function sequenceLimit(r, level) {
   if (level === 3) {
@@ -197,9 +198,9 @@ export const analysis = [
   { name: 'Analyse 1', chapters: [
     { name: T('حقل الأعداد الحقيقية', 'Real numbers'), fr: 'Le corps des réels', types: [t('bounds', 'الحدان inf وsup', 'Infimum and supremum', bounds), t('floor', 'الجزء الصحيح', 'The floor function', floor)] },
     { name: T('حقل الأعداد المركبة', 'Complex numbers'), fr: 'Le corps des nombres complexes', types: [t('complexNumbers', 'الشكل الجبري', 'Algebraic form', complexNumbers), t('polarForm', 'الشكل المثلثي والأسي', 'Polar form', polarForm), t('complexRoot', 'الجذور والمعادلات', 'Roots and equations', complexRoot)] },
-    { name: T('المتتاليات الحقيقية', 'Real sequences'), fr: 'Suites de nombres réels', types: [t('sequenceLimit', 'نهاية متتالية', 'Limit of a sequence', sequenceLimit), t('recurrence', 'المتتاليات التراجعية', 'Recurrence relations', recurrence)] },
-    { name: T('الدوال الحقيقية', 'Real functions'), fr: 'Fonctions réelles d’une variable réelle', types: [t('functionLimit', 'النهايات من الشكل 0/0', 'Limits of the form 0/0', functionLimit), t('equivalents', 'المتكافئات', 'Equivalents', equivalents), t('continuity', 'الاستمرارية', 'Continuity', continuity)] },
-    { name: T('الدوال القابلة للاشتقاق', 'Differentiable functions'), fr: 'Fonctions dérivables', types: [t('derivative', 'حساب المشتقات', 'Derivatives', derivative), t('tangent', 'المماس', 'Tangent line', tangent), t('meanValue', 'مبرهنتا رول والتزايدات المنتهية', 'Rolle and mean value theorems', meanValue), t('extrema', 'القيم الحدية ونقطة الانعطاف', 'Extrema and inflexion', extrema)] },
+    { name: T('المتتاليات الحقيقية', 'Real sequences'), fr: 'Suites de nombres réels', types: [t('sequenceLimit', 'نهاية متتالية', 'Limit of a sequence', sequenceLimit), t('recurrence', 'المتتاليات التراجعية', 'Recurrence relations', recurrence)], problems: [t('sequenceStudy', 'دراسة متتالية', 'A sequence', sequenceStudy)] },
+    { name: T('الدوال الحقيقية', 'Real functions'), fr: 'Fonctions réelles d’une variable réelle', types: [t('functionLimit', 'النهايات من الشكل 0/0', 'Limits of the form 0/0', functionLimit), t('equivalents', 'المتكافئات', 'Equivalents', equivalents), t('continuity', 'الاستمرارية', 'Continuity', continuity)], problems: [t('joinStudy', 'الاستمرارية وقابلية الاشتقاق', 'Continuity and differentiability', joinStudy)] },
+    { name: T('الدوال القابلة للاشتقاق', 'Differentiable functions'), fr: 'Fonctions dérivables', types: [t('derivative', 'حساب المشتقات', 'Derivatives', derivative), t('tangent', 'المماس', 'Tangent line', tangent), t('meanValue', 'مبرهنتا رول والتزايدات المنتهية', 'Rolle and mean value theorems', meanValue), t('extrema', 'القيم الحدية ونقطة الانعطاف', 'Extrema and inflexion', extrema)], problems: [t('functionStudy', 'دراسة دالة', 'A function', functionStudy)] },
     { name: T('الدوال الأساسية', 'Elementary functions'), fr: 'Fonctions élémentaires', types: [t('elementary', 'اللوغاريتم والدوال الزائدية', 'Logarithms and hyperbolic functions', elementary)] }] },
   { name: 'Analyse 2', chapters: [
     { name: T('النشور المحدودة', 'Taylor expansions'), fr: 'Développements limités', types: [t('taylor', 'معاملات النشر', 'Coefficients', taylor), t('expansionLimit', 'حساب النهايات بالنشر', 'Limits with expansions', expansionLimit)] },

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { NODE_TYPE } from '../apps/raji/algo.js';
-import { SUBJECTS, check, makeSet, tooLong } from '../apps/raji/exercises.js';
+import { SUBJECTS, check, makeExam, makeSet, tooLong } from '../apps/raji/exercises.js';
 import { readBoolean, simplest } from '../apps/raji/maths.js';
 
 const ASCII = { '−': '-', '×': '*', '·': '*', '√': 'Math.sqrt' };
@@ -180,7 +180,93 @@ test('raji: every question of the ALU problem has the right answer', () => {
     if (level > 2) { const lines = Number(list[8].answer); assert.ok(2 ** lines >= list[8].operations && 2 ** (lines - 1) < list[8].operations); }
     for (const e of list) assert.equal(check(e, e.answer), true);
   }
-  assert.equal(machine.problems.length, 1);
+  assert.equal(machine.problems.length, 2);
+});
+/** The long problems are solved again from what they show: by running the rule, by slopes measured close to the point, and on every row. */
+const plain = (s) => Number(String(s).replace(/−/g, '-'));
+const all = (s) => String(s).split(' ').map(value);
+const picked = (e) => (typeof e.options[e.answer] === 'string' ? e.options[e.answer] : e.options[e.answer].en);
+const AGAIN = {
+  sequenceStudy: (q) => {
+    const u0 = plain(q[0].show[0].split('= ')[1]), rule = body(q[0].show[1].split('= ')[1].replace('uₙ', '*U').replace(/^(\d+)\*/, '$1*')), next = (u) => rule({ U: u });
+    const terms = [u0]; for (let i = 0; i < 80; i++) terms.push(next(terms.at(-1)));
+    const l = value(q[1].answer), [ratio, v0] = all(q[2].answer);
+    assert.deepEqual(all(q[0].answer), terms.slice(1, 3).map((v) => Math.round(v * 1e6) / 1e6));
+    assert.ok(near(next(l), l) && near(v0, u0 - l) && near((terms[2] - l) / (terms[1] - l), ratio));
+    const general = body(picked(q[3]).split('= ')[1].replace(/\)ⁿ⁻¹/, ')**(n-1)').replace(/\)ⁿ/, ')**n'));
+    for (const n of [0, 1, 2, 5]) assert.ok(near(general({ n }), terms[n]), picked(q[3]));
+    const steps = terms.slice(1, 12).map((v, i) => Math.sign(v - terms[i]));
+    assert.equal(picked(q[4]), steps.every((s) => s > 0) ? 'Increasing' : steps.every((s) => s < 0) ? 'Decreasing' : 'Not monotonic');
+    const converges = Math.abs(terms[80] - l) < 1e-6;
+    if (converges) { const [lo, hi] = all(q[5].answer); assert.ok(near(lo, Math.min(...terms)) && near(hi, Math.max(...terms))); } else assert.equal(picked(q[5]), terms[80] > 0 ? 'Bounded below only' : 'Bounded above only');
+    assert.equal(picked(q[6]), converges ? 'Convergent' : terms[80] > 0 ? 'Diverges to +∞' : 'Diverges to −∞');
+    const sum = terms.slice(0, converges ? 81 : 4).reduce((s, u) => s + u - l, 0); assert.ok(near(sum, value(q[7].answer)));
+  },
+  joinStudy: (q) => {
+    const [, poly, a] = /= (.*?)\s+\(x ≤ (.*?)\)/.exec(q[0].show[0]), f = body(poly), at0 = plain(a), F = (x) => f({ x }), slope = (F(at0) - F(at0 - 1e-6)) / 1e-6, m = plain(q[1].show[2].split('= ')[1]);
+    assert.ok(near(value(q[0].answer), F(at0)) && near(m * at0 + value(q[1].answer), F(at0)) && near(value(q[2].answer), slope) && !near(m, slope));
+    assert.equal(picked(q[3]).slice(0, 2), 'No');
+    const [M, K] = all(q[4].answer); assert.ok(near(M, slope) && near(M * at0 + K, F(at0)));
+    const x1 = plain(/f\((.*?)\)/.exec(q[5].ask.en)[1]); assert.ok(x1 > at0 && near(value(q[5].answer), M * x1 + K));
+  },
+  functionStudy: (q) => {
+    const [, top, bottom] = /= \((.*?)\) \/ \((.*?)\)/.exec(q[0].show[0]), N = body(top), D = body(bottom), f = (x) => N({ x }) / D({ x }), c = value(q[0].answer), slope = (x) => (f(x + 1e-6) - f(x - 1e-6)) / 2e-6;
+    assert.ok(near(D({ x: c }), 0) && Math.abs(N({ x: c })) > 0.5);
+    assert.equal(picked(q[2]), f(c + 1e-7) > 0 ? '+∞' : '−∞');
+    const [a, b] = all(q[3].answer); assert.ok(Math.abs(f(1e6) - (a * 1e6 + b)) < 1e-3);
+    const derivative = body(picked(q[4])); for (const x of [c + 0.5, c - 2, c + 7]) assert.ok(near(derivative({ x }), slope(x)), picked(q[4]));
+    if (f(c + 1e-7) > 0) for (const [e, sign] of [[q[5], 1], [q[6], -1]]) { const [x, y] = all(e.answer); assert.ok(near(f(x), y) && Math.abs(slope(x)) < 1e-4 && (f(x) - f(x + 0.1)) * sign > 0 && (f(x) - f(x - 0.1)) * sign > 0); } else {
+      assert.equal(picked(q[5]).slice(0, 19), 'Strictly increasing');
+      let roots = 0; for (let x = -100.003; x < 100; x += 0.01) if (f(x) < 0 && f(x + 0.01) >= 0) roots++;
+      assert.equal(Number(q[6].answer), roots);
+    }
+    const x0 = plain(/x = (.*?)`/.exec(q[7].ask.en)[1]), [m, p] = all(q[7].answer); assert.ok(near(m, slope(x0)) && near(m * x0 + p, f(x0)));
+    const [cx, cy] = all(q[8].answer); for (const h of [0.5, 2, 5]) assert.ok(near(f(cx + h) + f(cx - h), 2 * cy));
+  },
+  matrixStudy: (q) => {
+    const A = matrixOf(q[0].show[0]), [tr, det] = all(q[0].answer), times = (X, Y) => X.map((row) => Y[0].map((_, j) => row.reduce((s, v, i) => s + v * Y[i][j], 0)));
+    assert.ok(tr === A[0][0] + A[1][1] && det === determinantOf(A) && det !== 0 && picked(q[1]) === 'Yes');
+    assert.deepEqual(all(q[2].answer), times(A, A).flat().map((v) => v || 0));
+    const eigen = all(q[4].answer); assert.equal(new Set(eigen).size, 2);
+    for (const l of eigen) { assert.equal(determinantOf([[A[0][0] - l, A[0][1]], [A[1][0], A[1][1] - l]]), 0); assert.equal(body(picked(q[3]).replace(/λ/g, 'x'))({ x: l }), 0); }
+    assert.equal(Number(q[5].answer), determinantOf(times(times(A, A), A)));
+    const v = all(q[6].answer); times(A, [v.slice(0, 2), v.slice(2)]).forEach((row, i) => row.forEach((x, j) => assert.ok(near(x, Number(i === j)) || Math.abs(x - Number(i === j)) < 1e-9)));
+    assert.deepEqual(times(A, all(q[7].answer).map((x) => [x])), matrixOf(q[7].show[1]));
+  },
+  formulaStudy: (q) => {
+    const ones = /Σ\((.*?)\)/.exec(q[0].show[0])[1].split(', ').map(Number), column = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => Number(ones.includes(n))).join('');
+    assert.equal(q[0].answer, column); assert.deepEqual(q[1].answer.split(' ').map(Number), [0, 1, 2, 3, 4, 5, 6, 7].filter((n) => !ones.includes(n)));
+    assert.equal(truth(q[2].answer, ['A', 'B', 'C']), column); assert.equal(truth(q[3].answer, ['A', 'B', 'C']), [...column].map((v) => 1 - v).join(''));
+    const D = q[4].answer.split(' '); assert.equal(D.map((d) => ({ 0: '00', 1: '11', C: '01', "C'": '10' })[d]).join(''), column);
+    assert.deepEqual(q[5].answer.split(' ').map(Number), ones);
+    q[6].options.forEach((o, i) => assert.equal(truth(o, ['A', 'B', 'C']) === column, i === q[6].answer, o));
+  },
+  arrayStudy: (q) => {
+    const read = (s) => /\[(.*?)\]/.exec(s)[1].split(', ').map(Number), T = read(q[0].show[0]), sorted = read(q[6].show[0]);
+    assert.deepEqual(sorted, [...T].sort((a, b) => a - b));
+    assert.equal(Number(q[0].answer), T.reduce((a, b) => a + b, 0)); assert.deepEqual(all(q[1].answer), [Math.max(...T), T.indexOf(Math.max(...T)) + 1]); assert.equal(Number(q[2].answer), T.filter((v) => !(v % 2)).length);
+    const bubble = all(q[3].answer); assert.equal(bubble.at(-1), Math.max(...T)); assert.deepEqual([...bubble].sort((a, b) => a - b), sorted); assert.deepEqual(bubble.slice(0, -1), T.slice(1).map((v, i) => Math.min(v, Math.max(...T.slice(0, i + 1)))));
+    const select = all(q[4].answer); assert.deepEqual(select.slice(0, 2), sorted.slice(0, 2)); assert.deepEqual([...select].sort((a, b) => a - b), sorted);
+    assert.deepEqual(all(q[5].answer), T.map((_, i) => T[(i + 1) % T.length]));
+    const x = Number(/find (\d+)/.exec(q[6].ask.en)[1]), search = (list, at, count) => { const mid = Math.floor((list.length - 1) / 2); return list[mid] === x ? count : list[mid] < x ? search(list.slice(mid + 1), at, count + 1) : search(list.slice(0, mid), at, count + 1); };
+    assert.equal(Number(q[6].answer), search(sorted, 0, 1));
+  },
+};
+for (const [id, again] of Object.entries(AGAIN)) test(`raji: every question of ${id} has the right answer`, () => {
+  const subject = SUBJECTS.find((s) => s.problems.some(([p]) => p === id));
+  for (const level of [1, 2, 3]) for (let n = 0; n < 150; n++) {
+    const list = makeSet(subject.id, id, level, 5);
+    assert.ok(list.length >= 7);
+    try { again(list); for (const e of list) { assert.equal(check(e, e.answer), true, e.ask.en); if (e.options) assert.equal(new Set(e.options.map((o) => JSON.stringify(o))).size, e.options.length, e.ask.en); } } catch (error) { error.message += ` (level ${level}) ${JSON.stringify(list[0].show)}`; throw error; }
+  }
+});
+test('raji: an exam asks about every chapter', () => {
+  for (const s of SUBJECTS) for (const scope of ['', ...s.parts.map((p) => p.name)]) {
+    const list = makeExam(s.id, scope, 2), chapters = s.parts.filter((p) => !scope || p.name === scope).flatMap((p) => p.chapters);
+    assert.ok(list.length >= Math.min(10, chapters.flatMap((c) => c.types).length) && list.length >= chapters.length);
+    for (const c of chapters) assert.ok(list.some((e) => c.types.some(([id]) => id === e.type)), `${s.id} ${c.fr}`);
+    assert.equal(new Set(list.map((e) => e.type)).size, list.length);
+  }
 });
 test('raji: the C programs print the answers', { skip: spawnSync('gcc', ['--version']).status !== 0 && 'needs gcc' }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'raji-')), some = programs.filter((_, i) => i % 5 === 0); assert.ok(some.length > 300);

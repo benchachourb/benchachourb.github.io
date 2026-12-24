@@ -1,6 +1,6 @@
 // The exercises of the first year of the national computer science degree (Licence Informatique), chapter by chapter, with new numbers each time.
 // No page code here, so it can be tested with Node. An exercise: { ask, show, kind, answer, options?, steps: [[text, ...lines]] }.
-import { bitsOf, readBoolean, shuffle } from './maths.js';
+import { bitsOf, pick, readBoolean, shuffle } from './maths.js';
 import { T, range } from './kit.js';
 import { plainDigits } from './study.js';
 import { machine } from './machine.js';
@@ -30,6 +30,13 @@ export function makeSet(subject, scope, level, size, r = Math.random) {
     seen.add(key); out.push({ ...ex, type: id, name });
   }
   return out;
+}
+
+/** An exam: every chapter of one semester, or of both when scope is empty, and at least size questions. */
+export function makeExam(subject, scope, level, r = Math.random, size = 10) {
+  const found = SUBJECTS.find((s) => s.id === subject), chapters = found.parts.filter((p) => !scope || p.name === scope).flatMap((p) => p.chapters);
+  const chosen = chapters.map((c) => pick(r, c.types)), rest = shuffle(r, chapters.flatMap((c) => c.types).filter((t) => !chosen.includes(t)));
+  return [...chosen, ...rest.slice(0, Math.max(0, size - chosen.length))].map(([id, name, make]) => ({ ...make(r, level), type: id, name }));
 }
 
 const tidy = (s) => plainDigits(String(s)).trim().replace(/[−–—]/g, '-').replace(/٫/g, '.').replace(/،/g, ',');

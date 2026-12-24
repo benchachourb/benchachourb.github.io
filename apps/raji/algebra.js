@@ -1,6 +1,7 @@
 // Algèbre 1 and 2: logic, sets, relations, algebraic structures, polynomials, vector spaces, matrices, systems.
 import { at, derive, down, frac, gcd, inside, int, linear, nonzero, pick, poly, show, shuffle, up } from './maths.js';
 import { T, cells, column, det2, range, table } from './kit.js';
+import { matrixStudy } from './problems.js';
 
 const LINKS = [['∧', (a, b) => a & b], ['∨', (a, b) => a | b], ['⇒', (a, b) => (1 - a) | b], ['⇔', (a, b) => 1 - (a ^ b)]];
 function logic(r, level) {
@@ -164,6 +165,6 @@ export const algebra = [
   { name: 'Algèbre 2', chapters: [
     { name: T('الفضاءات الشعاعية', 'Vector spaces'), fr: 'Espaces vectoriels', types: [t('dependent', 'الارتباط الخطي والبعد', 'Dependence and dimension', dependent), t('coordinates', 'المركبات في أساس', 'Coordinates in a basis', coordinates)] },
     { name: T('التطبيقات الخطية', 'Linear maps'), fr: 'Applications linéaires', types: [t('linearMap', 'النواة والصورة والرتبة', 'Kernel, image and rank', linearMap)] },
-    { name: T('المصفوفات والمحددات', 'Matrices and determinants'), fr: 'Matrices et déterminants', types: [t('product', 'جداء المصفوفات', 'Matrix product', product), t('determinant', 'المحددات', 'Determinants', determinant), t('inverse', 'مقلوب مصفوفة', 'Inverse of a matrix', inverse), t('rank', 'رتبة مصفوفة', 'Rank of a matrix', rank), t('changeBasis', 'تغيير الأساس', 'Change of basis', changeBasis)] },
+    { name: T('المصفوفات والمحددات', 'Matrices and determinants'), fr: 'Matrices et déterminants', types: [t('product', 'جداء المصفوفات', 'Matrix product', product), t('determinant', 'المحددات', 'Determinants', determinant), t('inverse', 'مقلوب مصفوفة', 'Inverse of a matrix', inverse), t('rank', 'رتبة مصفوفة', 'Rank of a matrix', rank), t('changeBasis', 'تغيير الأساس', 'Change of basis', changeBasis)], problems: [t('matrixStudy', 'دراسة مصفوفة', 'A matrix', matrixStudy)] },
     { name: T('جمل المعادلات', 'Systems of equations'), fr: 'Résolution de systèmes d’équations', types: [t('system', 'الحل بطريقة غوص', 'Solving with Gauss', system), t('rouche', 'عدد الحلول (Rouché-Fontené)', 'Number of solutions', rouche)] }] },
 ];

@@ -1,6 +1,7 @@
 // Algorithmique et structure de données 1 and 2. Algorithms are written as in the course; the programs are in C.
 import { int, pick, show, shuffle } from './maths.js';
 import { T, code, range, table } from './kit.js';
+import { arrayStudy } from './problems.js';
 
 function loop(r, level) {
   const n = int(r, 3, level === 1 ? 5 : 6), a = int(r, 0, 5), k = int(r, 2, 4), odd = level === 3, rows = [];
@@ -178,7 +179,7 @@ export const algo = [
     { name: T('الخوارزمية التسلسلية البسيطة', 'Simple sequential algorithms'), fr: 'Algorithme séquentiel simple', types: [t('assign', 'الإسناد وتتبّع المتغيرات', 'Assignments and variables', assign), t('expression', 'العبارات في لغة C', 'Expressions in C', expression)] },
     { name: T('البنى الشرطية', 'Conditions'), fr: 'Les structures conditionnelles', types: [t('condition', 'si … sinon وswitch', 'if, else and switch', condition)] },
     { name: T('البنى التكرارية', 'Loops'), fr: 'Les structures répétitives', types: [t('loop', 'الحلقة pour', 'The for loop', loop), t('while', 'الحلقة tant que', 'The while loop', whileLoop), t('repeat', 'الحلقة répéter … jusqu’à', 'The repeat loop', repeat), t('nested', 'الحلقات المتداخلة', 'Nested loops', nested)] },
-    { name: T('الجداول وسلاسل الأحرف', 'Arrays and strings'), fr: 'Les tableaux et les chaînes de caractères', types: [t('array', 'جدول ببعد واحد', 'One-dimensional arrays', array), t('matrix', 'جدول ببعدين (مصفوفة)', 'Two-dimensional arrays', matrix), t('strings', 'سلاسل الأحرف', 'Strings', strings), t('sorting', 'تطبيق: ترتيب جدول', 'Application: sorting', sorting)] },
+    { name: T('الجداول وسلاسل الأحرف', 'Arrays and strings'), fr: 'Les tableaux et les chaînes de caractères', types: [t('array', 'جدول ببعد واحد', 'One-dimensional arrays', array), t('matrix', 'جدول ببعدين (مصفوفة)', 'Two-dimensional arrays', matrix), t('strings', 'سلاسل الأحرف', 'Strings', strings), t('sorting', 'تطبيق: ترتيب جدول', 'Application: sorting', sorting)], problems: [t('arrayStudy', 'دراسة جدول', 'An array', arrayStudy)] },
     { name: T('الأنواع المخصصة', 'Custom types'), fr: 'Les types personnalisés', types: [t('record', 'enum وstruct', 'enum and struct', record)] }] },
   { name: 'Algorithmique et structure de données 2', chapters: [
     { name: T('الدوال والإجراءات', 'Functions and procedures'), fr: 'Les sous-programmes', types: [t('parameters', 'تمرير المعاملات والمتغيرات العامة', 'Parameters and global variables', parameters), t('recursion', 'التراجعية (récursivité)', 'Recursion', recursion)] },
