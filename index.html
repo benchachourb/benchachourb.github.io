@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>benchachourb — Portfolio</title>
 <meta name="description" content="Projects in Python, JavaScript, React and TypeScript that you can try in the browser">
+<meta name="theme-color" content="#07060e">
 <link rel="icon" href="assets/icon.svg">
 <link rel="canonical" href="https://benchachourb.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="benchachourb — Portfolio">
-<meta property="og:description" content="Mizan: a shop management platform. Python, React and TypeScript.">
+<meta property="og:description" content="12 projects in Python, JavaScript and TypeScript. Try most of them in your browser.">
 <meta property="og:url" content="https://benchachourb.github.io/">
-<meta property="og:image" content="https://benchachourb.github.io/media/dashboard-en.webp">
+<meta property="og:image" content="https://benchachourb.github.io/media/cover.webp">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="home.css">
@@ -20,21 +21,22 @@
 <header class="bar"></header>
 <main>
   <section class="hero"><div class="wrap">
-    <div><h1 data-t="heading"></h1><p data-t="intro"></p><div class="row"><a class="button primary" href="#projects" data-t="cta"></a><a class="button" href="https://github.com/benchachourb">GitHub</a></div></div>
-    <a class="frame" href="https://mizan-demo-ydcu.onrender.com" data-label="mizan"><img data-shot="dashboard" alt="" width="1360" height="850"></a>
+    <p class="handle" dir="ltr">@benchachourb</p>
+    <h1 data-t="heading"></h1><p class="lead" data-t="intro"></p>
+    <div class="row"><a class="button primary" href="#projects" data-t="cta"></a><a class="button" href="https://github.com/benchachourb">GitHub</a></div>
+    <dl class="facts" id="facts"></dl>
   </div></section>
-  <section class="wrap" id="mizan">
-    <p class="eyebrow" data-t="featured"></p><h2 data-t="mizan"></h2><p class="lead" data-t="mizanText"></p>
-    <p class="tech" dir="ltr">FastAPI · PostgreSQL · React · TypeScript · Docker</p>
-    <div class="row"><a class="button primary" href="https://mizan-demo-ydcu.onrender.com" data-t="open"></a><a class="button" href="https://github.com/benchachourb/mizan" data-t="code"></a><span class="muted small" data-t="wake"></span></div>
-    <div class="showcase"><img data-shot="pos" alt="" width="1360" height="850" loading="lazy"><img class="phone" src="media/phone-dashboard.webp" alt="" width="390" height="800" loading="lazy"><ul id="points"></ul></div>
-  </section>
+  <section class="wrap" id="featured"></section>
   <section class="wrap" id="projects">
-    <div class="row between"><div><h2 data-t="projects"></h2><p class="lead" data-t="projectsText"></p></div><div class="row" id="filters" role="group" data-label="projects"></div></div>
+    <div class="row between"><h2 data-t="projects"></h2><div class="row" id="filters" role="group" data-label="projects"></div></div>
     <div class="gallery" id="gallery"></div>
   </section>
+  <section class="wrap about" id="about">
+    <div><h2 data-t="about"></h2><p class="lead" data-t="aboutText"></p><ul class="ticks" id="ways"></ul></div>
+    <div class="stackbox" id="stack"></div>
+  </section>
 </main>
-<footer><div class="wrap row between"><h2 data-t="contact"></h2><a class="button" href="https://github.com/benchachourb">github.com/benchachourb</a></div></footer>
+<footer><div class="wrap row between"><div><h2 data-t="contact"></h2><p class="muted" data-t="contactText"></p></div><a class="button primary" href="https://github.com/benchachourb">GitHub</a></div></footer>
 <script type="module" src="home.js"></script>
 </body>
 </html>

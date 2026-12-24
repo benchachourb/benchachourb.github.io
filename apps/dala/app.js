@@ -1,5 +1,6 @@
 import { $, el, start, store } from '../../assets/base.js';
-import { ahead, chain, checkTicket, cleanTicket, compare, newLog, pack, replay, seal, ticketFor, unpack, waiting } from './queue.js';
+import { ahead, chain, checkTicket, cleanTicket, compare, newLog, replay, seal, ticketFor, waiting } from './queue.js';
+import { pack, unpack } from '../../assets/pack.js';
 import { qrcode } from './qrcode.js';
 
 const TEXTS = {

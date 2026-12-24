@@ -5,6 +5,8 @@ My portfolio: **https://benchachourb.github.io**
 | Project | What it does | Where |
 |---|---|---|
 | **Mizan** | Shop management platform (FastAPI, React, TypeScript) | [Demo](https://mizan-demo-ydcu.onrender.com) · [Code](https://github.com/benchachourb/mizan) |
+| **Milaffi** | Photos of documents to one PDF under a size limit | [Open](https://benchachourb.github.io/apps/milaffi/) · [`apps/milaffi`](apps/milaffi) |
+| **Raji** | Turns a lesson into cards with spaced repetition | [Open](https://benchachourb.github.io/apps/raji/) · [`apps/raji`](apps/raji) |
 | **Dala** | A tamper-evident queue run by the people who wait | [Open](https://benchachourb.github.io/apps/dala/) · [`apps/dala`](apps/dala) |
 | Bayan | Explore a CSV file in the browser | [Open](https://benchachourb.github.io/apps/bayan/) · `apps/bayan` |
 | Sira | Make a CV and print it as a PDF | [Open](https://benchachourb.github.io/apps/sira/) · `apps/sira` |
@@ -19,4 +21,5 @@ The browser apps use plain JavaScript modules: no framework, no build step, and 
 Flous and Shortlink have no sign-in, so run them on your own computer only.
 
 Tests: `npm test` for the apps, and `python -m pytest` inside each folder of `projects`.
-To add a project to the home page, edit the list at the top of `home.js`.
+To add a project to the home page, edit the list in `projects.js`.
+`profile/` is the source of the GitHub profile page.

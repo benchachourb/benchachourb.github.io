@@ -107,9 +107,9 @@ def report(db: sqlite3.Connection, sites: list[Site]) -> str:
                     f"<td>{uptime:.1f}%</td><td class=marks>{marks}</td><td>{datetime.fromtimestamp(at):%d/%m %H:%M}</td></tr>")
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Raqib report</title><style>
-body{{font:16px/1.6 system-ui,sans-serif;background:#f3f5f8;color:#16202e;max-width:1000px;margin:auto;padding:28px}}
-table{{width:100%;background:#fff;border-radius:14px;border-spacing:0;padding:10px}}td,th{{text-align:left;padding:12px;border-bottom:1px solid #dbe2ea}}
-small{{color:#5b6878}}.marks i{{display:inline-block;width:5px;height:22px;margin-right:2px;border-radius:2px}}.up{{background:#0a7a34}}.down{{background:#c22f2f}}
+body{{font:16px/1.6 system-ui,sans-serif;background:#0a0913;color:#f4f2fb;max-width:1000px;margin:auto;padding:28px}}
+table{{width:100%;background:#12101d;border-radius:14px;border-spacing:0;padding:10px}}td,th{{text-align:left;padding:12px;border-bottom:1px solid #2b2742}}
+small{{color:#aaa4c2}}.marks i{{display:inline-block;width:5px;height:22px;margin-right:2px;border-radius:2px}}.up{{background:#4bcb74}}.down{{background:#ff8a8a}}
 </style><h1>Raqib</h1><table><tr><th>Site<th>Status<th>Response<th>Uptime<th>History<th>Last check</tr>{"".join(rows)}</table></html>"""
 
 

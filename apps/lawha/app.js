@@ -1,4 +1,4 @@
-import { $, el, start, store } from '../../assets/base.js';
+import { $, el, icon, start, store } from '../../assets/base.js';
 import { add, clean, COLUMNS, isLate, move, PRIORITIES, remove, rename } from './board.js';
 
 const TEXTS = {
@@ -19,8 +19,8 @@ function card(task) {
   el('p', { textContent: task.text, dir: 'auto' }),
   el('div', { className: 'row small muted' }, el('span', { textContent: t[task.priority] }), task.due && el('span', { className: late ? 'late' : '', textContent: `${late ? `⚠ ${t.late}: ` : ''}${new Intl.DateTimeFormat(lang === 'ar' ? 'ar-DZ-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' }).format(new Date(`${task.due}T12:00`))}` })),
   el('div', { className: 'row small' }, others.map((c) => el('button', { type: 'button', textContent: t[c], 'aria-label': `${t.next} ${t[c]}: ${task.text}`, onclick: () => change(move(tasks, task.id, c)) })),
-    el('button', { type: 'button', textContent: '✎', 'aria-label': `${t.edit}: ${task.text}`, onclick: () => { const text = prompt(t.edit, task.text); if (text) change(rename(tasks, task.id, text)); } }),
-    el('button', { type: 'button', textContent: '✕', 'aria-label': `${t.remove}: ${task.text}`, onclick: () => change(remove(tasks, task.id)) })));
+    el('button', { type: 'button', 'aria-label': `${t.edit}: ${task.text}`, onclick: () => { const text = prompt(t.edit, task.text); if (text) change(rename(tasks, task.id, text)); } }, icon('pen')),
+    el('button', { type: 'button', 'aria-label': `${t.remove}: ${task.text}`, onclick: () => change(remove(tasks, task.id)) }, icon('trash'))));
 }
 
 function draw() {
