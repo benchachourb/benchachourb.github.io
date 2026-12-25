@@ -7,12 +7,12 @@ const STACK = [['languages', 'Python, JavaScript, TypeScript, SQL'], ['front', '
 const TEXTS = {
   ar: { title: 'benchachourb', heading: 'تطبيقات تحل مشاكل حقيقية', intro: 'محل بلا كراس، ووثائق بالحجم المطلوب، وطابور ينكشف فيه الغش. كلها بالعربية والإنجليزية، وتفتح الآن في متصفحك.', cta: 'جرّب ميزان', see: 'كل المشاريع',
     facts: (all, web, tests) => `${all} مشروعًا، ${web} منها تعمل في المتصفح، و${tests} اختبارًا آليًا.`, web: 'تطبيقات تفتحها وتستعملها', webText: 'بلا حساب وبلا تثبيت.', tool: 'أدوات للمطورين', toolText: 'تعمل على جهازك أو خادمك.', open: 'جرّبه', details: 'التفاصيل',
-    about: 'ما تشترك فيه المشاريع', ways: ['لكل مشروع اختبارات آلية.', 'أغلب التطبيقات بلا خادم، فبياناتك تبقى في جهازك.', 'صفحة كل مشروع تذكر حدوده إن وُجدت.', 'الكود كله متاح على GitHub.'], built: 'بماذا بُنيت', receipt: [['قهوة 250غ', '320'], ['حليب 1ل × 2', '260'], ['خبز × 3', '45']], sum: ['المجموع', '625 دج'],
-    languages: 'اللغات', front: 'الواجهات', back: 'الخادم والبيانات', tools: 'النشر والاختبار', contact: 'الكود', contactText: 'كل المشاريع منشورة على GitHub.' },
+    about: 'عني', aboutText: 'من الجزائر. أبني تطبيقات مفيدة تحل مشاكل حقيقية، بالعربية والإنجليزية.', shared: 'ما تشترك فيه المشاريع', builtText: 'التقنيات المستعملة في هذه المشاريع.', nav: ['المشاريع', 'التقنيات', 'عني', 'تواصل'], ways: ['لكل مشروع اختبارات آلية.', 'أغلب التطبيقات بلا خادم، فبياناتك تبقى في جهازك.', 'صفحة كل مشروع تذكر حدوده إن وُجدت.', 'الكود كله متاح على GitHub.'], built: 'بماذا بُنيت', receipt: [['قهوة 250غ', '320'], ['حليب 1ل × 2', '260'], ['خبز × 3', '45']], sum: ['المجموع', '625 دج'],
+    languages: 'اللغات', front: 'الواجهات', back: 'الخادم والبيانات', tools: 'النشر والاختبار', contact: 'تواصل', contactText: 'لاقتراح أو ملاحظة، افتح Issue في مستودع المشروع على GitHub.' },
   en: { title: 'benchachourb', heading: 'Apps that solve real problems', intro: 'A shop without a notebook, documents at the size you were asked for, a queue where cheating shows. In Arabic and English, open in your browser now.', cta: 'Try Mizan', see: 'All projects',
     facts: (all, web, tests) => `${all} projects, ${web} of them run in the browser, with ${tests} automated tests.`, web: 'Apps to open and use', webText: 'No account, nothing to install.', tool: 'Tools for developers', toolText: 'They run on your computer or server.', open: 'Try it', details: 'Details',
-    about: 'What the projects share', ways: ['Every project has automated tests.', 'Most apps have no server, so your data stays on your device.', 'Each project page states its limits where it has any.', 'All the code is available on GitHub.'], built: 'Built with', receipt: [['Coffee 250g', '320'], ['Milk 1L × 2', '260'], ['Bread × 3', '45']], sum: ['Total', '625 DA'],
-    languages: 'Languages', front: 'Interfaces', back: 'Server and data', tools: 'Delivery and testing', contact: 'The code', contactText: 'Every project is published on GitHub.' },
+    about: 'About', aboutText: 'From Algeria. I build useful apps that solve real problems, in Arabic and English.', shared: 'What the projects share', builtText: 'The technology used in these projects.', nav: ['Projects', 'Stack', 'About', 'Contact'], ways: ['Every project has automated tests.', 'Most apps have no server, so your data stays on your device.', 'Each project page states its limits where it has any.', 'All the code is available on GitHub.'], built: 'Built with', receipt: [['Coffee 250g', '320'], ['Milk 1L × 2', '260'], ['Bread × 3', '45']], sum: ['Total', '625 DA'],
+    languages: 'Languages', front: 'Interfaces', back: 'Server and data', tools: 'Delivery and testing', contact: 'Contact', contactText: 'For an idea or a problem, open an issue in the project’s repository on GitHub.' },
 };
 
 // The last words of the heading are gone over with a marker.
@@ -55,6 +55,8 @@ start(TEXTS, (t, lang) => {
   for (const link of document.querySelectorAll('.frame')) link.onclick = () => { link.style.viewTransitionName = 'shot'; };
   reveal(document.querySelectorAll('.project, .index li'));
   $('#ways').replaceChildren(...t.ways.map((textContent) => el('li', { textContent })));
-  $('#stack').replaceChildren(...STACK.map(([name, list]) => el('div', {}, el('dt', { textContent: t[name] }), el('dd', { dir: 'ltr', textContent: list }))));
+  $('#stack').replaceChildren(...STACK.map(([name, list]) => el('div', { className: 'skill' }, el('h3', { textContent: t[name] }), el('ul', { dir: 'ltr' }, ...list.split(', ').map((textContent) => el('li', { textContent }))))));
+  $('header.bar nav')?.remove();
+  $('header.bar strong').after(el('nav', {}, ...['projects', 'skills', 'about', 'contact'].map((id, i) => el('a', { href: `#${id}`, textContent: t.nav[i] }))));
 }, null);
 addEventListener('pageshow', () => { for (const link of document.querySelectorAll('.frame')) link.style.viewTransitionName = ''; });

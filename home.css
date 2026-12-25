@@ -26,7 +26,12 @@ main>.wrap{padding-block:96px 0}h2{font-size:clamp(1.5rem,3vw,2rem)}
 .quiet{display:inline-flex;align-items:center;min-height:44px;color:inherit}
 .index{list-style:none;padding:0;margin-top:24px}.index a{display:grid;grid-template-columns:24px minmax(110px,1fr) minmax(0,4fr) minmax(0,2fr);gap:16px;align-items:center;min-height:64px;padding:8px 16px;margin-inline:-16px;border-radius:12px;color:inherit;text-decoration:none}.index li+li{border-top:1px solid var(--line)}.index .icon{color:var(--muted)}.index a:hover{background:var(--soft)}.index small{color:var(--muted);font-size:.88rem;text-align:end}[dir=rtl] .index small{text-align:left}
 .about{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}.plain{padding-inline-start:20px;margin-top:16px;display:grid;gap:8px}.plain ::marker{color:var(--brand)}
-.stack-list{margin:16px 0 0;display:grid;gap:8px}.stack-list div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px}.stack-list dt{color:var(--muted)}.stack-list dd{margin:0}[dir=rtl] .stack-list dd{text-align:right}
+.skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}.skill{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}.skill h3{font-size:1.12rem;margin-bottom:16px}.skill ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.skill li{background:var(--soft);border-radius:999px;padding:2px 12px;font-size:.88rem}[dir=rtl] .skill ul{justify-content:flex-end}
+.about .lead{margin-top:12px}.about h3{font-size:1.12rem}
+.bar nav{display:flex;gap:24px;margin-inline-end:8px}
+@media(max-width:900px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.skills{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.bar{flex-wrap:wrap;row-gap:0}.bar nav{order:1;width:100%;justify-content:space-between;margin:0}html{scroll-padding-top:104px}}
 .ticks{list-style:none;padding:0;display:grid;gap:12px}.ticks li{display:flex;gap:12px;align-items:flex-start}.ticks .icon{color:var(--brand);margin-top:4px}
 footer{background:var(--mint);margin-top:96px;padding-block:40px}
 html{scroll-padding-top:56px}
