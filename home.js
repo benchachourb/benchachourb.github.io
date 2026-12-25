@@ -2,7 +2,7 @@ import { $, el, icon, start } from './assets/base.js';
 import { draw, reveal } from './assets/moves.js';
 import { PROJECTS } from './projects.js';
 
-const TESTS = 127; // 35 in Mizan, 42 for the browser apps, 21 for the Python tools, 10 in Miraa and 19 in CodeContext
+const TESTS = 137; // 45 in Mizan, 42 for the browser apps, 21 for the Python tools, 10 in Miraa and 19 in CodeContext
 const STACK = [['languages', 'Python, JavaScript, TypeScript, SQL'], ['front', 'React, Vite, HTML, CSS, Canvas, PWA'], ['back', 'FastAPI, Flask, PostgreSQL, SQLite, SQLAlchemy'], ['tools', 'Docker, GitHub Actions, Playwright, pytest, Pyodide']];
 const TEXTS = {
   ar: { title: 'benchachourb', heading: 'تطبيقات تحل مشاكل حقيقية', intro: 'محل بلا كراس، ووثائق بالحجم المطلوب، وطابور ينكشف فيه الغش. كلها بالعربية والإنجليزية، وتفتح الآن في متصفحك.', cta: 'جرّب ميزان', see: 'كل المشاريع',
