@@ -24,4 +24,6 @@ Flous and Shortlink have no sign-in, so run them on your own computer only.
 
 Every project has its own repository, with its tests. This one holds only the portfolio page.
 To add a project to the home page, edit the list in `projects.js`.
+Every movement of the page is in `stage.js`, made with [GSAP](https://gsap.com) (`assets/gsap.js`).
+The 3D shop is in `shop3d.js`, made with [three.js](https://threejs.org) (`assets/three.js`). It loads after the page.
 The GitHub profile page is in its own repository, `benchachourb/benchachourb`.
